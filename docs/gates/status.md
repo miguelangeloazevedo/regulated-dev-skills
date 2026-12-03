@@ -8,7 +8,7 @@ Typed commands provide invocation control, not an operating-system permission bo
 
 ## When to reach for it
 
-You invoke this by typing `/status`, and the agent won't reach for it on its own. Where are we: records, stale evidence, open gates, evidence level.
+You invoke this yourself (`/status` in Claude Code). Claude Code and Codex keep it out of the agent's automatic choices; on other hosts the skill tells the agent to stop and ask you to type the command. Where are we: records, stale evidence, open gates, evidence level.
 
 ## Prerequisites
 

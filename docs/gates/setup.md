@@ -8,7 +8,7 @@ Typed commands provide invocation control, not an operating-system permission bo
 
 ## When to reach for it
 
-You invoke this by typing `/setup`, and the agent won't reach for it on its own. Set up the project block: backend, evidence level, roles, artefacts.
+You invoke this yourself (`/setup` in Claude Code). Claude Code and Codex keep it out of the agent's automatic choices; on other hosts the skill tells the agent to stop and ask you to type the command. Set up the project block: backend, evidence level, roles, artefacts.
 
 ## Prerequisites
 

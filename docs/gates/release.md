@@ -8,7 +8,7 @@ Typed commands provide invocation control, not an operating-system permission bo
 
 ## When to reach for it
 
-You invoke this by typing `/release`, and the agent won't reach for it on its own. Release a baseline after verification, package and a human decision.
+You invoke this yourself (`/release` in Claude Code). Claude Code and Codex keep it out of the agent's automatic choices; on other hosts the skill tells the agent to stop and ask you to type the command. Release a baseline after verification, package and a human decision.
 
 ## Prerequisites
 

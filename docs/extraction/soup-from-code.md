@@ -8,7 +8,7 @@ Typed commands provide invocation control, not an operating-system permission bo
 
 ## When to reach for it
 
-You invoke this by typing `/soup-from-code`, and the agent won't reach for it on its own. Build a SOUP and SBOM inventory from manifests and lockfiles.
+You invoke this yourself (`/soup-from-code` in Claude Code). Claude Code and Codex keep it out of the agent's automatic choices; on other hosts the skill tells the agent to stop and ask you to type the command. Build a SOUP and SBOM inventory from manifests and lockfiles.
 
 ## Prerequisites
 

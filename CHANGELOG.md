@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- Typed commands ship `agents/openai.yaml` with `allow_implicit_invocation: false`, so Codex keeps them out of the agent's automatic choices as Claude Code does; each still tells the agent to stop when reached unprompted.
+- `validate.py repo` refuses a typed skill without that policy or its stop instruction, and a model-invoked skill that blocks implicit invocation (RDS124, RDS125).
+- README adds the Codex plugin install and names the current tagged version; typed docs pages state how each host handles them.
+
 ## 0.2.0
 
 - A/B/C verification requires direct independent-human result signatures, QMS-established competence and established Part 11 signing-system controls as repository policy; report substitution is removed and the shipped backend holds acceptance/release with RDS425.
