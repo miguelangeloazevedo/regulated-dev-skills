@@ -27,6 +27,7 @@ from rds_yaml import YamlError, parse, split_frontmatter  # noqa: E402
 # ----------------------------------------------------------------- constants
 GROUPS = ["gates", "lifecycle", "regulated", "extraction"]
 INVOCATIONS = ["model", "typed"]
+STOP_LINE = "Run this only when a person types `/%s`. If you reached this skill on your own, stop and ask the user to type the command."
 SKILL_STATUS = ["draft", "reviewed", "deprecated"]
 BACKENDS = ["standalone", "jira", "qity", "notion"]
 CEILING = {"standalone": 2, "jira": 2, "qity": 2, "notion": 0}
@@ -743,6 +744,21 @@ def check_skill(root, g, n, sp):
     typed = fm.get("disable-model-invocation") is True
     if (meta.get("invocation") == "typed") != typed:
         err("RDS106", disp, "invocation and disable-model-invocation disagree")
+    is_typed = meta.get("invocation") == "typed"
+    policy_path = os.path.join(os.path.dirname(sp), "agents", "openai.yaml")
+    implicit_off = False
+    if os.path.isfile(policy_path):
+        try:
+            policy = parse(read(policy_path))
+        except YamlError as e:
+            err("RDS124", rel(policy_path, root), str(e))
+            policy = None
+        if isinstance(policy, dict) and isinstance(policy.get("policy"), dict):
+            implicit_off = policy["policy"].get("allow_implicit_invocation") is False
+    if is_typed != implicit_off:
+        err("RDS124", disp, "agents/openai.yaml must set policy.allow_implicit_invocation: false exactly when the skill is typed")
+    if is_typed and (STOP_LINE % n) not in body:
+        err("RDS125", disp, "a typed skill must tell the agent to stop when it reaches the skill unprompted")
     if not isinstance(d, str) or not d:
         err("RDS107", disp, "description is required")
     elif meta.get("invocation") == "model":

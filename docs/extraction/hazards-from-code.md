@@ -8,7 +8,7 @@ Typed commands provide invocation control, not an operating-system permission bo
 
 ## When to reach for it
 
-You invoke this by typing `/hazards-from-code`, and the agent won't reach for it on its own. Propose hazard candidates from an existing codebase.
+You invoke this yourself (`/hazards-from-code` in Claude Code). Claude Code and Codex keep it out of the agent's automatic choices; on other hosts the skill tells the agent to stop and ask you to type the command. Propose hazard candidates from an existing codebase.
 
 ## Prerequisites
 

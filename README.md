@@ -37,7 +37,7 @@ The [synthetic host reference](examples/host-enforced/README.md) separates restr
 Pin a tag: clone it, then install from the clone.
 
 ```bash
-git clone --branch v0.2.0 --depth 1 https://github.com/miguelangeloazevedo/regulated-dev-skills ~/rds
+git clone --branch v0.2.1 --depth 1 https://github.com/miguelangeloazevedo/regulated-dev-skills ~/rds
 ```
 
 <details open>
@@ -51,7 +51,19 @@ claude plugin install regulated-dev-skills
 </details>
 
 <details>
-<summary><b>Any other agent (Codex, Copilot, Cursor, Gemini, ...)</b></summary>
+<summary><b>Codex</b></summary>
+
+```bash
+codex plugin marketplace add ~/rds
+codex plugin add regulated-dev-skills@regulated-dev-skills
+```
+
+Typed commands carry `agents/openai.yaml` with `allow_implicit_invocation: false`, so Codex leaves them out of the agent's automatic choices; invoke them yourself.
+
+</details>
+
+<details>
+<summary><b>Any other agent (Copilot, Cursor, Gemini, ...)</b></summary>
 
 ```bash
 npx skills@1.7.2 add ~/rds   # skills.sh CLI, the version tested; it asks which agent to install for
@@ -133,7 +145,7 @@ Document and record controls are distinguished in the [document lifecycle and re
 
 ### Words used here
 
-- **Typed skill**: one only a person starts, by typing `/name`. In Claude Code the agent cannot fire it; other agents may not enforce that, so each typed skill also states it must not run unprompted.
+- **Typed skill**: one only a person starts, by typing `/name`. Claude Code and Codex keep it out of the agent's automatic choices; other agents may not enforce that, so each typed skill also states it must not run unprompted.
 - **Backend**: where records live. This version implements `standalone` (markdown files in git); the others are a documented contract without an adapter yet.
 - **Evidence level**: this repository's own document-control tier, not a regulatory term: 0 files in git, 1 declared host review, 2 declared signatures, 3 a record system you validated. The validator does not verify 1 and 2 against the host. None of them is a Part 11 claim.
 - **Safety class**: the IEC 62304 software safety class, for device software only. Never filled in by default.
@@ -201,7 +213,7 @@ Reverse-engineer candidate records from a codebase that has none, then assess th
 
 ## Status
 
-Current tagged version: **[v0.1.0-draft.9](https://github.com/miguelangeloazevedo/regulated-dev-skills/tree/v0.1.0-draft.9)**. Install the pinned tag above.
+Current tagged version: **[v0.2.1](https://github.com/miguelangeloazevedo/regulated-dev-skills/tree/v0.2.1)**. Install the pinned tag above.
 
 Every skill remains `status: draft` until a named person reviews it. The test suite (`tests/`) runs in CI with both examples and executes the first-change walkthrough's commands, checking its expected stale-approval warnings and release blockers. These checks establish structure and documented command behaviour, not regulatory correctness or product verification.
 
