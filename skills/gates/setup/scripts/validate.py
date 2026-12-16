@@ -364,8 +364,9 @@ def check_project(path, display=None):
         err("RDS309", disp, "standards must pin at least one edition, for example \"ISO 14971:2019\"")
     else:
         for s in p["standards"]:
-            if not re.search(r"\d{4}", str(s)):
-                err("RDS309", disp, "standard %r has no pinned edition year" % s)
+            # A year on its own, not the digits of a standard number such as 14971 or 62304.
+            if not re.search(r"(?<!\d)(19|20)\d{2}(?!\d)", str(s)):
+                err("RDS309", disp, "standard %r has no pinned edition year, for example \"ISO 14971:2019\"" % s)
     return p
 
 
