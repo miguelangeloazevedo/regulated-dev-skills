@@ -18,6 +18,7 @@
 - Validator: an empty record status no longer stops `records --report`. A `jurisdictions` value that is not a list (such as 0 or false), a record `system` that is not one software system name and a skill neighbour that is not a name are reported with their rule codes instead of passing.
 - `standards` entries are text with the designation, a colon and the edition year (`ISO 14971:2019`, `IEC 62304:2006+A1:2015`). A four-digit standard number such as "ISO 2000", a bare year or a number no longer passes as a pinned edition (RDS309).
 - Validator: the project block's `intake` path must point to a classification (`CLS`) record (RDS313), and `--release` with `safety_class: none` needs that record (RDS405), as the device classes already did. The desk break reminder README says exactly what its passing release check covers.
+- `intake`: the EN 18286:2026 presumption names both requirements its Annex ZA maps, Art 17(1) with points (a) to (m) and the first sentence of Art 11(1), and still nothing else.
 
 ## 0.2.1
 
