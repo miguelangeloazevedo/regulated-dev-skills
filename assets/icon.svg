@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="Regulated dev skills"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#03111f"/><stop offset="1" stop-color="#06263a"/></linearGradient>
+<pattern id="g" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M64 0 H0 V64" fill="none" stroke="#0e5a78" stroke-opacity="0.35" stroke-width="2"/></pattern>
+<filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter></defs>
+<rect width="1024" height="1024" rx="200" fill="url(#bg)"/><rect width="1024" height="1024" rx="200" fill="url(#g)"/>
+<g fill="none" stroke="#39d6ff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M150 290 V150 H290"/><path d="M874 290 V150 H734"/><path d="M150 734 V874 H290"/><path d="M874 734 V874 H734"/></g>
+<g stroke="#39d6ff" stroke-width="22" stroke-linecap="round" fill="none"><path d="M330 330 L512 512 L694 694" stroke-opacity="0.9"/></g>
+<g filter="url(#gl)" fill="#39d6ff" fill-opacity="0.55"><circle cx="694" cy="694" r="110"/></g>
+<g stroke="#39d6ff" stroke-width="22" fill="#03111f"><circle cx="330" cy="330" r="74"/><circle cx="512" cy="512" r="74"/></g>
+<circle cx="694" cy="694" r="110" fill="#39d6ff"/>
+<path d="M640 696 L680 736 L752 660" fill="none" stroke="#03111f" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

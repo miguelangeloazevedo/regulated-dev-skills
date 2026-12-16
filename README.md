@@ -48,6 +48,12 @@ claude plugin marketplace add ~/rds
 claude plugin install regulated-dev-skills
 ```
 
+Or in one step, from the same tag (Claude Code 2.1.275 or later):
+
+```bash
+claude plugin install regulated-dev-skills --marketplace miguelangeloazevedo/regulated-dev-skills#v0.2.1
+```
+
 </details>
 
 <details>
