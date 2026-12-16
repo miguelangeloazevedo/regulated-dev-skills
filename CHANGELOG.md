@@ -21,6 +21,7 @@
 - `intake`: the EN 18286:2026 presumption names both requirements its Annex ZA maps, Art 17(1) with points (a) to (m) and the first sentence of Art 11(1), and still nothing else.
 - Desk break reminder example: the Cyber Resilience Act scope rests on the app being sold in the EU with a network data connection (Art 2(1)), not on its not being a device, and the classification gives the transition rules for releases placed on the market before 11 December 2027 (Art 69(2), 69(3)).
 - README: `--report` output is described as it is, a JSON object followed by the diagnostics and the summary lines.
+- Tests check that no bytecode or cache files are tracked and that the only dot paths are the plugin manifests and the CI workflow.
 
 ## 0.2.1
 
