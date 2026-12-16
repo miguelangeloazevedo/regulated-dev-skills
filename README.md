@@ -6,7 +6,7 @@
 
 Agent skills for building medical device software and SaMD, traceable by design, and for the software around it that is not a device.
 
-Software in a medical device is built under design controls, risk management, a defined software lifecycle and human accountability for every decision that matters. These skills let an AI coding agent work inside that discipline: it drafts the records, keeps them linked from user need to test result, and is instructed to stop wherever a person has to decide. Claude Code's typed-command setting controls invocation, not operating-system approval or release permissions. Actual authority needs separate host-enforced controls and a tested credential/runner boundary; an agent holding the human's credentials is not that boundary.
+Software in a medical device is built under design controls, risk management, a defined software lifecycle and human accountability for every decision that matters. These skills let an AI coding agent work inside that discipline: it drafts the records, keeps them linked from user need to test result, and is instructed to stop wherever a person has to decide.
 
 Scope: EU and US rules. They support your design control work. They do not make you compliant, they are not a QMS, and nothing here is legal or regulatory advice.
 
@@ -30,7 +30,9 @@ Scope: EU and US rules. They support your design control work. They do not make 
 
 Read the [assurance contract](spec/assurance.md), [claims](docs/assurance/claims.md), [measured support inventory](docs/assurance/support.md), [regulatory review register](docs/assurance/regulatory-review.md) and [record-system assessment](docs/assurance/record-system-assessment.md). Unassessed configurations and pending human reviews remain explicit. A CV, structural test suite or package version does not establish expert review, product verification or a validated electronic-record system.
 
-The [synthetic host reference](examples/host-enforced/README.md) separates restricted drafting credentials from trusted controller and human-gated release jobs. Its measurements establish host-authority predicates only, not Part 11 signing-system compliance. At A/B/C, direct independent-human result signatures, QMS-established competence and established Part 11 controls/intended-use validation are universal repository policy. The shipped backend cannot authenticate the surrounding system: verification acceptance is held and `validate.py --release` returns `RDS425` even with complete declarations. Use `records --report` for structural checks. No private research service is required; citations identify underlying standards and legal sources.
+Marking a command as typed controls when the agent may invoke it, not operating-system approval or release permissions. Actual authority needs host-enforced controls and a tested credential/runner boundary; an agent holding the human's credentials is not that boundary. The [synthetic host reference](examples/host-enforced/README.md) separates restricted drafting credentials from trusted controller and human-gated release jobs; its measurements establish host-authority predicates only, not Part 11 signing-system compliance.
+
+The shipped backend cannot authenticate the signing system that A/B/C policy requires (see How it works), so at A/B/C `validate.py --release` holds verification acceptance with `RDS425` even when every declaration is complete; use `records --report` for structural checks. Class `none` is not held by this rule.
 
 ## Installation
 
@@ -102,7 +104,7 @@ jurisdictions: [eu, us]
 
 **`/intake`** works out what each module is before any work starts: a device, not a device, part of someone else's device, or not decided yet. For device software it then proposes the risk class, the IEC 62304 software safety class and the rules that apply (EU MDR, FDA, AI Act, cybersecurity, usability). Every answer comes with its rule path; a person decides and records it with `/approve`. Nothing is classified by default.
 
-After that the agent reaches for the lifecycle skills as the work calls for them. **Typed** skills are the ones only a person starts: `/setup`, `/intake`, `/approve`, `/release`, `/impact`, `/status`.
+After that the agent reaches for the lifecycle skills as the work calls for them. **Typed** skills are the ones only a person starts: the six gates (`/setup`, `/intake`, `/approve`, `/release`, `/impact`, `/status`) and three of the existing-code skills (`/design-inputs-from-code`, `/hazards-from-code`, `/soup-from-code`).
 
 See the output first: a [class A structural example](examples/minimal-release/README.md) with complete fictional declarations but held release authorisation, a [class B example](examples/infusion-rate-check/README.md) with additional structural gaps, and a [non-device example](examples/desk-break-reminder/README.md) whose release check passes on structure because its class is `none`. None provides real signatures or product-release authority. The whole map is in [FLOWS.md](FLOWS.md).
 
@@ -128,7 +130,7 @@ For a first change, in this order. Typed commands you type; the others you ask f
 
 ### Class A and software that is not a device
 
-The chain is the same; the class-dependent depth is smaller. At class A, IEC 62304 does not require the B/C architecture or unit-verification activities; the approved plan and other applicable requirements still govern (see [CLASS-OBLIGATIONS.md](skills/gates/intake/CLASS-OBLIGATIONS.md)). A/B/C all require direct independent-human result signatures under repository policy. For software that is not a device, the development plan chooses the depth and QA/RA accepts it, as in the [desk break reminder](examples/desk-break-reminder/README.md). The [class A example](examples/minimal-release/README.md) demonstrates structural completeness, not product-release authority.
+The chain is the same; the class-dependent depth is smaller. At class A, IEC 62304 does not require the B/C architecture or unit-verification activities; the approved plan and other applicable requirements still govern (see [CLASS-OBLIGATIONS.md](skills/gates/intake/CLASS-OBLIGATIONS.md)). A/B/C all require direct independent-human result signatures under repository policy. For software that is not a device, the development plan chooses the depth and QA/RA accepts it, as in the [desk break reminder](examples/desk-break-reminder/README.md).
 
 ### Techniques, evidence and timing
 
@@ -199,7 +201,7 @@ These run alongside every step.
 
 ### Gates
 
-Typed commands. A person decides; the agent never fires these.
+Typed commands: a person decides and starts them.
 
 - **[setup](docs/gates/setup.md)** (typed): Writes the project block and the few files the other skills need. [Skill](skills/gates/setup/SKILL.md)
 - **[intake](docs/gates/intake.md)** (typed): Works out what the software is before any work starts: a medical device or not, a part of someone else's device or not, and if it is a device, its risk class, its software safety class and the rules that apply. [Skill](skills/gates/intake/SKILL.md)
@@ -221,9 +223,9 @@ Reverse-engineer candidate records from a codebase that has none, then assess th
 
 Current tagged version: **[v0.2.1](https://github.com/miguelangeloazevedo/regulated-dev-skills/tree/v0.2.1)**. Install the pinned tag above.
 
-Every skill remains `status: draft` until a named person reviews it. The test suite (`tests/`) runs in CI with both examples and executes the first-change walkthrough's commands, checking its expected stale-approval warnings and release blockers. These checks establish structure and documented command behaviour, not regulatory correctness or product verification.
+Every skill remains `status: draft` until a named person reviews it. The test suite (`tests/`) runs in CI with the three examples and executes the first-change walkthrough's commands, checking its expected stale-approval warnings and release blockers. These checks establish structure and documented command behaviour, not regulatory correctness or product verification.
 
-`--report` prints the trace and coverage as JSON for import into another system. Regulatory content cites open law and official guidance by article or clause, never reproduces standard text, and carries an `as_of` date. Changes: [CHANGELOG.md](CHANGELOG.md).
+`--report` prints the trace and coverage as JSON for import into another system. Regulatory content cites standards, law and official guidance by article or clause, never reproduces standard text, and carries an `as_of` date; checking a citation needs no private service. Changes: [CHANGELOG.md](CHANGELOG.md).
 
 ## Author
 
