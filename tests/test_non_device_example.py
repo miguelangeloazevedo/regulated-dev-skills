@@ -83,6 +83,16 @@ class NonDeviceExample(unittest.TestCase):
             finally:
                 shutil.rmtree(tmp)
 
+    def test_cra_scope_rests_on_market_and_data_connection(self):
+        with open(os.path.join(EX, "quality", "records", "cls", "CLS-1.md"), encoding="utf-8") as f:
+            cls = f.read()
+        # Not being a device removes the Art 2(2) exclusion; it does not by itself put the app in scope.
+        self.assertIn("made available on the EU market", cls)
+        self.assertIn("data connection to a device or network (Art 2(1))", cls)
+        self.assertIn("(Art 69(3))", cls)
+        self.assertIn("(Art 69(2))", cls)
+        self.assertNotIn("so as software that is not a device the app is a product with digital elements", cls)
+
     def test_an_undecided_class_blocks_release(self):
         tmp, dst = copy_with_class(None)
         try:
