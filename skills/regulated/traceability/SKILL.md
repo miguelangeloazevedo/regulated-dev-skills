@@ -1,6 +1,6 @@
 ---
 name: traceability
-description: "Use when linking needs, requirements, specs and tests."
+description: "Use when linking needs, requirements, specs and tests. Answers coverage: which needs or requirements have no linked test."
 metadata:
   group: regulated
   invocation: model

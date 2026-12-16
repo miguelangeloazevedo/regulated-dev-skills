@@ -291,7 +291,7 @@ A/B/C require direct signatures on each verification result by a named human ind
 [
   {
     "path": "skills/regulated/verify/SKILL.md",
-    "sha256": "8995bbdcb1ce3018cf25083b0ed73e20a49954f2b244f9310c412edf50e4e41a"
+    "sha256": "2bcf73d4d2f882d8a81c6be063aded301cf603a31697603b68ba5df4a98167e0"
   }
 ]
 ```

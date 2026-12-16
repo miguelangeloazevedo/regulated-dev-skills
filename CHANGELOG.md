@@ -11,6 +11,7 @@
 - `intake` records EN 18286:2026 as the first AI Act harmonised standard cited in the Official Journal (14 October 2026) and what its presumption covers, AI Act Art 17(3) and 43(4), the August 2025 FDA PCCP guidance as a US-only authorisation, and the GMLP principles (IMDRF N88) as good practice; `impact` asks the planned-change question per route instead of for any route; `development-plan` uses GMLP as a planning checklist.
 - `intake` dates the IEC 62304 edition 2 status from the IEC SC 62A dashboard (second committee draft, forecast publication October 2029) and keeps the draft's rigour levels out of classification; it notes the revised EU Product Liability Directive (from 9 December 2026) as information only, with no new obligation or record.
 - The plugin ships an icon, and the README gives a one-step install pinned to the same tag as the clone line (Claude Code 2.1.275 or later).
+- `traceability`, `configuration-management` and `verify` descriptions name coverage questions, identifying what went into a build or release, and integration and system testing, so those requests reach the right skill.
 
 ## 0.2.1
 
