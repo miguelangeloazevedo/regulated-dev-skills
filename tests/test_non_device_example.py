@@ -55,6 +55,34 @@ class NonDeviceExample(unittest.TestCase):
         finally:
             shutil.rmtree(tmp)
 
+    def test_class_none_without_its_classification_record_blocks_release(self):
+        tmp, dst = copy_with_class("none")
+        try:
+            os.remove(os.path.join(dst, "quality", "records", "cls", "CLS-1.md"))
+            r = run(dst, "--release")
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("RDS405", r.stdout)
+            self.assertIn("RDS313", r.stdout)
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_intake_pointer_must_name_the_classification_record(self):
+        for pointer in ("quality/records/plan/PLAN-1.md", "quality/records/cls/CLS-9.md", "[CLS-1]"):
+            tmp, dst = copy_with_class("none")
+            try:
+                path = os.path.join(dst, "AGENTS.md")
+                with open(path, encoding="utf-8") as f:
+                    text = f.read()
+                new = text.replace("intake: quality/records/cls/CLS-1.md\n", "intake: %s\n" % pointer, 1)
+                self.assertNotEqual(text, new)
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(new)
+                r = run(dst, "--report")
+                self.assertEqual(r.returncode, 1, pointer + "\n" + r.stdout)
+                self.assertIn("RDS313", r.stdout, pointer)
+            finally:
+                shutil.rmtree(tmp)
+
     def test_an_undecided_class_blocks_release(self):
         tmp, dst = copy_with_class(None)
         try:
