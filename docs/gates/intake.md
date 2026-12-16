@@ -6,6 +6,8 @@ Works out what the software is before any work starts: a medical device or not, 
 
 Typed commands provide invocation control, not an operating-system permission boundary. An instruction or editable approval field does not establish host-enforced authority.
 
+Information only, not an overlay and not a classification input: the revised EU Product Liability Directive, Directive (EU) 2024/2853, applies to products placed on the market or put into service after 9 December 2026 (Art 2(1)); earlier products stay under Directive 85/374/EEC (Art 21). It treats software as a product however it is supplied, including AI systems and software as a service (Art 4(1), recital 13), and a product substantially modified by a software update or continued learning is treated as placed on the market when the modification is made (recital 40). It sets no design control obligation. This skill records no answer for it; liability questions go to whoever owns legal matters for the manufacturer.
+
 ## When to reach for it
 
 You invoke this yourself (`/intake` in Claude Code). Claude Code and Codex keep it out of the agent's automatic choices; on other hosts the skill tells the agent to stop and ask you to type the command. Classify the product: device status, risk class, software safety class, applicable rules.

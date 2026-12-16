@@ -9,6 +9,7 @@
 - The validator reports a value of the wrong shape (a list where a name belongs, a number where a list belongs, an empty id or evidence level) with its rule code instead of stopping with a traceback, and a seeded sweep of malformed values runs in the test suite.
 - `setup` and `development-plan` describe FDA's Computer Software Assurance guidance (final, 3 February 2026) as one risk-based way to validate the agent as QMS software in the US, kept apart from the device's ISO 14971 risk analysis; the agent validation template and the regulatory review register cite it.
 - `intake` records EN 18286:2026 as the first AI Act harmonised standard cited in the Official Journal (14 October 2026) and what its presumption covers, AI Act Art 17(3) and 43(4), the August 2025 FDA PCCP guidance as a US-only authorisation, and the GMLP principles (IMDRF N88) as good practice; `impact` asks the planned-change question per route instead of for any route; `development-plan` uses GMLP as a planning checklist.
+- `intake` dates the IEC 62304 edition 2 status from the IEC SC 62A dashboard (second committee draft, forecast publication October 2029) and keeps the draft's rigour levels out of classification; it notes the revised EU Product Liability Directive (from 9 December 2026) as information only, with no new obligation or record.
 
 ## 0.2.1
 

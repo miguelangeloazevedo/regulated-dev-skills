@@ -2,7 +2,7 @@
 
 What the software safety class asks of the other skills. Clause numbers only; the standard's text is not reproduced. Read against your own copy of the pinned edition.
 
-Edition: IEC 62304:2006+A1:2015, the current published version as of 2026-10-10; edition 2 is not confirmed as published. Source: a clause-by-clause reading of that edition, made on 2026-10-10 by the repository author, not by a notified body. It is an interpretation; check each line against your own copy of the standard before relying on it.
+Edition: IEC 62304:2006+A1:2015, the current published version as of 2026-12-16; edition 2 is at committee draft stage, with forecast publication in October 2029 on the IEC SC 62A dashboard, and is not applied here. Source: a clause-by-clause reading of that edition, made on 2026-10-10 by the repository author, not by a notified body. It is an interpretation; check each line against your own copy of the standard before relying on it.
 
 EN 62304 is not listed in the MDR or IVDR harmonised standards decisions (checked 17 June 2026), so applying it gives no presumption of conformity; it is presented as state of the art.
 

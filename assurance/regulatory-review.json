@@ -10,31 +10,31 @@
       "id": "qualification-and-classification", "scope": "Qualify each software/module by intended purpose and applicable jurisdiction before assigning device or IEC software safety classifications. EU device risk class and IEC software safety class are different decisions.",
       "status": "declared", "basis": "interpretation", "jurisdictions": ["EU", "US"],
       "sources": [{"title": "Regulation (EU) 2017/745", "edition": "as applicable at project intake", "locator": "Article 2(1); Annex VIII 3.1, 3.3, Rule 11 and other applicable rules", "authority": "legislation"}, {"title": "FD&C Act", "edition": "as applicable at project intake", "locator": "Sections 201(h) and 520(o)", "authority": "legislation"}, {"title": "IEC 62304", "edition": "2006+A1:2015", "locator": "4.3", "authority": "standard"}],
-      "bindings": [{"path": "skills/gates/intake/SKILL.md", "sha256": "627521c0f1587ffb1eb8643bb3c379df0298046e68cfad7ffcb2faa6d176dc7b"}], "review": {"status": "pending"}
+      "bindings": [{"path": "skills/gates/intake/SKILL.md", "sha256": "fe39632437aee376092aef55d712a69d81dcaf217f5fe962f0605980f7cd2fe1"}], "review": {"status": "pending"}
     },
     {
       "id": "no-automated-default", "scope": "The tooling never assigns a default safety class. IEC 62304 4.3 g) applies class C requirements until classification; the responsible person must resolve this obligation and the tool's undecided state, not treat a warning as exemption.",
       "status": "declared", "basis": "repository_rule", "classes": ["A", "B", "C"],
       "sources": [{"title": "IEC 62304", "edition": "2006+A1:2015", "locator": "4.3 g)", "authority": "standard"}],
-      "bindings": [{"path": "skills/gates/intake/SKILL.md", "sha256": "627521c0f1587ffb1eb8643bb3c379df0298046e68cfad7ffcb2faa6d176dc7b"}], "review": {"status": "pending"}
+      "bindings": [{"path": "skills/gates/intake/SKILL.md", "sha256": "fe39632437aee376092aef55d712a69d81dcaf217f5fe962f0605980f7cd2fe1"}], "review": {"status": "pending"}
     },
     {
       "id": "62304-5.2.3", "scope": "Software-implemented risk control requirements are included in requirements to the extent appropriate; this clause's class applicability is B/C. This does not exempt class A from device risk management.",
       "status": "declared", "basis": "obligation", "classes": ["B", "C"],
       "sources": [{"title": "IEC 62304", "edition": "2006+A1:2015", "locator": "5.2.3", "authority": "standard"}],
-      "bindings": [{"path": "skills/gates/intake/CLASS-OBLIGATIONS.md", "sha256": "d7cfd5d1dfd824277bcd4f2e797a4a81790aa9ed149ca4a98a7581554eb5bddb"}], "review": {"status": "pending"}
+      "bindings": [{"path": "skills/gates/intake/CLASS-OBLIGATIONS.md", "sha256": "6824ff9327259af3e55f88bc4766222ba7b8a0c516e016ebbb090a76b9ba449b"}], "review": {"status": "pending"}
     },
     {
       "id": "62304-5.2.4", "scope": "Re-evaluate the medical-device risk analysis when software requirements are established and update it as appropriate.",
       "status": "declared", "basis": "obligation", "classes": ["A", "B", "C"],
       "sources": [{"title": "IEC 62304", "edition": "2006+A1:2015", "locator": "5.2.4", "authority": "standard"}],
-      "bindings": [{"path": "skills/gates/intake/CLASS-OBLIGATIONS.md", "sha256": "d7cfd5d1dfd824277bcd4f2e797a4a81790aa9ed149ca4a98a7581554eb5bddb"}], "review": {"status": "pending"}
+      "bindings": [{"path": "skills/gates/intake/CLASS-OBLIGATIONS.md", "sha256": "6824ff9327259af3e55f88bc4766222ba7b8a0c516e016ebbb090a76b9ba449b"}], "review": {"status": "pending"}
     },
     {
       "id": "architecture-and-detailed-design", "scope": "Architecture and architecture verification in 5.3.1-.4/.6 apply B/C; risk-dependent segregation in 5.3.5 is C. Unit subdivision 5.4.1 is B/C; detailed unit/interface design and its verification 5.4.2-.4 are C. Stronger project documentation can be planned without mislabelling it a class-A standard obligation.",
       "status": "declared", "basis": "obligation",
       "sources": [{"title": "IEC 62304", "edition": "2006+A1:2015", "locator": "5.3.1-5.3.6; 5.4.1-5.4.4", "authority": "standard"}],
-      "bindings": [{"path": "skills/gates/intake/CLASS-OBLIGATIONS.md", "sha256": "d7cfd5d1dfd824277bcd4f2e797a4a81790aa9ed149ca4a98a7581554eb5bddb"}], "review": {"status": "pending"}
+      "bindings": [{"path": "skills/gates/intake/CLASS-OBLIGATIONS.md", "sha256": "6824ff9327259af3e55f88bc4766222ba7b8a0c516e016ebbb090a76b9ba449b"}], "review": {"status": "pending"}
     },
     {
       "id": "14971-control-implementation", "scope": "Implement every selected risk control and verify its implementation. Keep the evidence distinct from the claim that the control reduces risk effectively.",
@@ -64,7 +64,7 @@
       "id": "software-release", "scope": "Complete and evaluate software verification before release (all classes), document anomalies (all), assess their unacceptable-risk implications under 5.8.3 (B/C), identify the version and preserve/deliver the configuration under the applicable clauses. A green structural check is not a human release decision or product verification.",
       "status": "declared", "basis": "obligation",
       "sources": [{"title": "IEC 62304", "edition": "2006+A1:2015", "locator": "5.8.1-5.8.8 with clause-specific safety-class applicability", "authority": "standard"}],
-      "bindings": [{"path": "skills/gates/intake/CLASS-OBLIGATIONS.md", "sha256": "d7cfd5d1dfd824277bcd4f2e797a4a81790aa9ed149ca4a98a7581554eb5bddb"}], "review": {"status": "pending"}
+      "bindings": [{"path": "skills/gates/intake/CLASS-OBLIGATIONS.md", "sha256": "6824ff9327259af3e55f88bc4766222ba7b8a0c516e016ebbb090a76b9ba449b"}], "review": {"status": "pending"}
     },
     {
       "id": "qms-tool-validation", "scope": "For software used in an ISO 13485 QMS, document validation procedures, validate before first use and revalidate as appropriate after software/application changes. The approach is proportionate to risk of use. A package version, passing unit suite or declared boolean does not validate an adopting organisation's intended use. In the US, FDA's Computer Software Assurance guidance (nonbinding) describes a risk-based way to scale that validation to process risk, separate from the device risk analysis.",
