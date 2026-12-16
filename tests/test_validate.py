@@ -28,22 +28,22 @@ def drop_block(key):
 
 
 CASES = [
-    ("approval goes stale on any edit (a warning, by design)", REC + "sw/SW-1.md", lambda s: s.replace("disable the start command", "grey out the start command"), "STALE"),
+    ("approval goes stale on any edit (a warning, by design)", REC + "sw/SW-1.md", lambda s: s.replace("disable the start command", "grey out the start command"), "RDS218"),
     ("unsigned result at class B", REC + "tr/TR-1.md", drop_block("signed_by"), "RDS220"),
     ("builder signs own result", REC + "tr/TR-1.md", lambda s: s.replace("  by: carol", "  by: bob"), "RDS220"),
     ("level 3 without validated record system", EX + "/AGENTS.md", lambda s: s.replace("evidence_level: 0", "evidence_level: 3"), "RDS307"),
     ("software requirement with no parent", REC + "sw/SW-2.md", lambda s: s.replace("derives_from: [SYS-1, SYS-2]\n", ""), "RDS208"),
     ("approved record without author", REC + "un/UN-1.md", lambda s: s.replace("authored_by: bob\n", ""), "RDS216"),
-    ("hazard missing its hazardous situation", REC + "haz/HAZ-1.md", lambda s: s.replace("## Hazardous situation", "## Notes"), "RDS"),
-    ("link to a record that does not exist", REC + "tc/TC-1.md", lambda s: s.replace("verifies: [SW-1]", "verifies: [SW-9]"), "RDS"),
+    ("hazard missing its hazardous situation", REC + "haz/HAZ-1.md", lambda s: s.replace("## Hazardous situation", "## Notes"), "RDS210"),
+    ("link to a record that does not exist", REC + "tc/TC-1.md", lambda s: s.replace("verifies: [SW-1]", "verifies: [SW-9]"), "RDS206"),
     ("result edited after signing", REC + "tr/TR-1.md", lambda s: s.replace("Pass. Red run", "Pass after rerun. Red run"), "RDS220"),
-    ("parent edited after child approval makes child suspect (a warning)", REC + "sys/SYS-1.md", lambda s: s.replace("shall warn and require", "shall warn, log and require"), "SUSPECT"),
+    ("parent edited after child approval makes child suspect (a warning)", REC + "sys/SYS-1.md", lambda s: s.replace("shall warn and require", "shall warn, log and require"), "RDS222"),
     ("per-system class map: unsigned result in a class C system", REC + "tr/TR-1.md", lambda s: drop_block("signed_by")(s).replace("outcome: pass", "outcome: pass\nsystem: dose-engine"), "RDS220"),
     ("no class decided: warns, never defaults", EX + "/AGENTS.md", lambda s: s.replace("safety_class: B\n", ""), "RDS311"),
     ("not-a-device project rejects an invalid class value", EX + "/AGENTS.md", lambda s: s.replace("safety_class: B", "safety_class: D"), "RDS310"),
     ("signer not in roles file", REC + "tr/TR-1.md", lambda s: s.replace("  by: carol", "  by: mallory"), "RDS220"),
     ("empty required section", REC + "haz/HAZ-1.md", lambda s: re.sub(r"## Harm\n.*", "## Harm\n", s, flags=re.S), "RDS210"),
-    ("author approves own record", REC + "sw/SW-1.md", lambda s: s.replace("  by: carol", "  by: bob"), "RDS"),
+    ("author approves own record", REC + "sw/SW-1.md", lambda s: s.replace("  by: carol", "  by: bob"), "RDS216"),
 ]
 
 
@@ -212,7 +212,7 @@ def make(name, path, fn, code):
         self.assertNotEqual(s, s2, "mutation did not apply: " + name)
         _write(fp, s2)
         r = self.run_cmd(CMD)
-        if code not in ("STALE", "SUSPECT", "RDS311"):
+        if code not in ("RDS218", "RDS222", "RDS311"):
             self.assertNotEqual(r.returncode, 0, name + "\n" + r.stdout)
         self.assertIn(code, r.stdout, name)
     return t
