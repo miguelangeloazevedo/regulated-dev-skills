@@ -107,6 +107,12 @@ def read(path):
         return f.read()
 
 
+def level_of(block):
+    """The evidence level as an integer; anything malformed counts as 0 (it is reported as RDS306)."""
+    lvl = block.get("evidence_level") if isinstance(block, dict) else None
+    return lvl if isinstance(lvl, int) and not isinstance(lvl, bool) else 0
+
+
 # ------------------------------------------------------------------- schemas
 def schema_docs():
     skill = {
@@ -265,7 +271,7 @@ def class_for(project, fm):
     sc = project.get("safety_class")  # absent means not decided; never defaulted
     if isinstance(sc, dict):
         sysname = fm.get("system")
-        if sysname in sc:
+        if isinstance(sysname, str) and sysname in sc:
             return sc[sysname]
         for c in ("C", "B", "A"):
             if c in sc.values():
@@ -339,18 +345,21 @@ def check_project(path, display=None):
             err("RDS302", disp, "missing key %r" % k)
     if p.get("rds_version") != 1:
         err("RDS303", disp, "rds_version must be 1")
-    if p.get("backend") not in BACKENDS:
+    backend = p.get("backend") if isinstance(p.get("backend"), str) else None
+    if backend not in BACKENDS:
         err("RDS305", disp, "backend must be one of %s" % BACKENDS)
     lvl = p.get("evidence_level")
     if lvl not in (0, 1, 2, 3) or isinstance(lvl, bool):
         err("RDS306", disp, "evidence_level must be 0, 1, 2 or 3")
     elif lvl == 3 and not p.get("record_system_validated"):
         err("RDS307", disp, "evidence level 3 needs record_system_validated: a reference to the validation of the record system")
-    elif lvl < 3 and p.get("backend") in CEILING and lvl > CEILING[p["backend"]]:
-        err("RDS307", disp, "backend %r supports at most evidence level %d" % (p["backend"], CEILING[p["backend"]]))
-    elif p.get("backend") == "jira" and lvl == 2:
+    elif lvl < 3 and backend in CEILING and lvl > CEILING[backend]:
+        err("RDS307", disp, "backend %r supports at most evidence level %d" % (backend, CEILING[backend]))
+    elif backend == "jira" and lvl == 2:
         warn("RDS307", disp, "jira at level 2 needs a signature add-on bound to the item revision; document it")
-    for j in p.get("jurisdictions") or []:
+    if not isinstance(p.get("jurisdictions") or [], list):
+        err("RDS308", disp, "jurisdictions must be a list, for example [eu, us]")
+    for j in p.get("jurisdictions") if isinstance(p.get("jurisdictions"), list) else []:
         if j not in JURISDICTIONS:
             err("RDS308", disp, "unknown jurisdiction %r (v0.1 covers %s)" % (j, JURISDICTIONS))
     sc = p.get("safety_class")
@@ -383,6 +392,11 @@ def check_roles(path):
     if not isinstance(r.get("roles"), dict) or not isinstance(r.get("approvers"), dict):
         err("RDS402", path, "roles file needs 'roles' and 'approvers' maps")
         return None
+    for part in ("roles", "approvers"):
+        for k, v in r[part].items():
+            if not isinstance(v, list) or not all(isinstance(x, str) for x in v):
+                err("RDS402", path, "%s.%s must be a list of names" % (part, k))
+                return None
     for t, rl in r["approvers"].items():
         if t not in TYPES:
             err("RDS403", path, "approvers: unknown record type %r" % t)
@@ -415,10 +429,18 @@ def load_records(artefacts, disp_root):
                 err("RDS201", disp, "frontmatter must be a map")
                 continue
             for field in LINKS:
+                if field not in fm:
+                    continue
                 # "verifies: SW-1" is one link, the same as "verifies: [SW-1]"; never a string of characters.
-                if isinstance(fm.get(field), str):
+                if isinstance(fm[field], str):
                     fm[field] = [fm[field]]
+                elif not isinstance(fm[field], list) or not all(isinstance(x, str) and x for x in fm[field]):
+                    err("RDS205", disp, "%s must be a record id or a list of record ids" % field)
+                    fm[field] = []
             rid_ = fm.get("id", fn[:-3])
+            if not isinstance(rid_, str) or not rid_:
+                err("RDS203", disp, "id must be a record id such as SW-1")
+                continue
             if rid_ in recs:
                 err("RDS221", disp, "duplicate id %s (also in %s)" % (rid_, recs[rid_]["disp"]))
                 recs[rid_]["structural_valid"] = False
@@ -437,7 +459,7 @@ def check_records(artefacts, roles_path=None, project_path=None, disp_root=None)
     for rid, r in sorted(recs.items()):
         fm, body, disp = r["fm"], r["body"], r["disp"]
         t = fm.get("type")
-        if t not in TYPES:
+        if not isinstance(t, str) or t not in TYPES:
             err("RDS202", disp, "type must be one of %s" % sorted(TYPES))
             continue
         m = re.match(r"^([A-Z]+)-(\d+)$", str(rid))
@@ -472,7 +494,9 @@ def check_records(artefacts, roles_path=None, project_path=None, disp_root=None)
                 err("RDS208", disp, "a software requirement derives from at least one system requirement")
         if t == "sys" and not fm.get("derives_from"):
             warn("RDS208", disp, "system requirement has no user need above it")
-        for c, v in (fm.get("claims") or {}).items():
+        if not isinstance(fm.get("claims") or {}, dict):
+            err("RDS209", disp, "claims must be a map of claim to %s" % CLAIMS)
+        for c, v in (fm.get("claims") if isinstance(fm.get("claims"), dict) else {}).items():
             if v not in CLAIMS:
                 err("RDS209", disp, "claims.%s must be one of %s" % (c, CLAIMS))
         for sec in REQUIRED_SECTIONS.get(t, []):
@@ -519,8 +543,11 @@ def check_records(artefacts, roles_path=None, project_path=None, disp_root=None)
             for k in ("by", "role", "on", "revision"):
                 if not ap.get(k):
                     err("RDS214", disp, "approval is missing %r" % k)
-            if project and project.get("evidence_level", 0) >= 1 and not ap.get("ref"):
-                err("RDS215", disp, "evidence level %s needs approval.ref (the host's own approval)" % project["evidence_level"])
+            if any(ap.get(k) is not None and not isinstance(ap.get(k), str) for k in ("by", "role")):
+                err("RDS214", disp, "approval.by and approval.role must be names")
+                continue
+            if project and level_of(project) >= 1 and not ap.get("ref"):
+                err("RDS215", disp, "evidence level %s needs approval.ref (the host's own approval)" % level_of(project))
             _on, _asof = str(ap.get("on", "")), str(fm.get("as_of", ""))
             import datetime as _dt
             if _on and _on > _dt.date.today().isoformat():
@@ -609,6 +636,8 @@ def release_gate(recs, cov, project_path, disp, baseline=None):
             proj = load_project_block(project_path)
         except Exception:
             proj = None
+    if not isinstance(proj, dict):
+        proj = None
     if proj is None:
         err("RDS402", "project block", "release blocker: a readable project block and a human-decided safety class are required")
     for k, why in (("stale_approvals", "approval is stale"), ("suspect_approvals", "approval rests on a parent that moved"),
@@ -632,7 +661,7 @@ def release_gate(recs, cov, project_path, disp, baseline=None):
         if baseline and fm.get("type") == "tr" and str(fm.get("revision", "")) != str(baseline):
             err("RDS404", rid, "release blocker: result is on revision %s, not the release baseline %s" % (fm.get("revision"), baseline))
     if proj is not None:
-        if int(proj.get("evidence_level", 0) or 0) < 1:
+        if level_of(proj) < 1:
             err("RDS408", "project block", "release blocker: evidence level 0; approvals and signatures are unauthenticated text, so release needs level 1 or above (export as an uncontrolled draft instead)")
         for rid, r in recs.items():
             if r["fm"].get("type") == "plan":
@@ -641,12 +670,12 @@ def release_gate(recs, cov, project_path, disp, baseline=None):
                     err("RDS409", rid, "release blocker: the development plan has no QMS boundary section with owners")
                 elif re.search(r"owner:\s*(tbd|none|\?)?\s*$", ms.group(1), re.I | re.M):
                     err("RDS409", rid, "release blocker: a QMS boundary item has no owner")
-        claims = any("62304" in str(s) for s in (proj.get("standards") or []))
+        claims = any("62304" in str(s) for s in (proj.get("standards") if isinstance(proj.get("standards"), list) else []))
         sc = proj.get("safety_class")
         device = sc in ("A", "B", "C") or (isinstance(sc, dict) and any(v in ("A", "B", "C") for v in sc.values()))
         if device:
             err("RDS425", "signing system", "verification acceptance and product release HELD: A/B/C require direct independent-human result signatures, QMS-established competence and established Part 11 system controls/intended-use validation. This backend cannot authenticate that surrounding system; metadata, validation references and GitHub host predicates cannot clear this hold")
-            have = {r["fm"].get("type") for r in recs.values()}
+            have = {r["fm"].get("type") for r in recs.values() if isinstance(r["fm"].get("type"), str)}
             for typ, what in (("cls", "a classification"), ("plan", "a development plan"), ("un", "user needs"), ("sw", "software requirements"), ("rmr", "a risk management report"), ("rev", "a design review")):
                 if typ not in have:
                     err("RDS405", "records", "release blocker: device software needs %s (%s record)" % (what, TYPES[typ]))
@@ -663,7 +692,9 @@ def release_gate(recs, cov, project_path, disp, baseline=None):
 def coverage_report(recs, children, stale):
     by_status = {}
     for r in recs.values():
-        by_status[r["fm"].get("status")] = by_status.get(r["fm"].get("status"), 0) + 1
+        st = r["fm"].get("status")
+        st = st if isinstance(st, str) or st is None else str(st)
+        by_status[st] = by_status.get(st, 0) + 1
     def of(t):
         return [rid for rid, r in recs.items() if r["fm"].get("type") == t]
     def lst(v):
@@ -721,6 +752,16 @@ def discover_skills(root):
     return skills
 
 
+def neighbours_of(meta):
+    nb = meta.get("neighbours") if isinstance(meta, dict) else None
+    return [x for x in nb if isinstance(x, str)] if isinstance(nb, list) else []
+
+
+def metadata_of(fm):
+    meta = fm.get("metadata") if isinstance(fm, dict) else None
+    return meta if isinstance(meta, dict) else {}
+
+
 def check_skill(root, g, n, sp):
     disp = rel(sp, root)
     text = read(sp)
@@ -736,7 +777,9 @@ def check_skill(root, g, n, sp):
     if fm.get("name") != n or not re.match(r"^[a-z0-9]+(-[a-z0-9]+)*$", str(fm.get("name"))) or len(str(fm.get("name"))) > 64:
         err("RDS102", disp, "name must equal the folder name %r (lowercase, hyphens, <= 64)" % n)
     d = fm.get("description")
-    meta = fm.get("metadata") or {}
+    if not isinstance(fm.get("metadata"), dict):
+        err("RDS103", disp, "metadata must be a map")
+    meta = metadata_of(fm)
     for k in ("group", "invocation", "role", "leading_word", "neighbours", "status", "reviewed_by", "reviewed_on", "as_of", "sources"):
         if k not in meta:
             err("RDS103", disp, "metadata.%s is missing" % k)
@@ -804,7 +847,7 @@ def check_skill(root, g, n, sp):
         err("RDS113", disp, "'Regulated specifics' is obsolete: every skill is regulated")
     see = re.search(r"^## See also\s*\n(.*)", body, re.M | re.S)
     if see:
-        for n in (meta.get("neighbours") or []):
+        for n in neighbours_of(meta):
             if "`%s`" % n not in see.group(1):
                 err("RDS119", disp, "See also does not mention neighbour %s" % n)
     ap = re.search(r"^## Anti-patterns and their tells\s*\n(.*?)(?=^## )", body, re.M | re.S)
@@ -889,7 +932,7 @@ def render_flows(metas):
     for n in sorted(metas, key=lambda x: (GROUPS.index(metas[x][0]) if metas[x][0] in GROUPS else 99, x)):
         g, m = metas[n]
         inv = "typed" if m.get("invocation") == "typed" else "model"
-        nbs = ", ".join("[`%s`](docs/%s/%s.md)" % (x, metas[x][0], x) for x in (m.get("neighbours") or []) if x in metas)
+        nbs = ", ".join("[`%s`](docs/%s/%s.md)" % (x, metas[x][0], x) for x in neighbours_of(m) if x in metas)
         out.append("| [`%s`](docs/%s/%s.md) | %s | %s | %s | %s |" % (n, g, n, inv, m.get("role", ""), m.get("leading_word", ""), nbs))
     return "\n".join(out) + "\n"
 
@@ -918,11 +961,11 @@ def check_repo(root):
     metas = {}
     for g, n, sp in skills:
         try:
-            metas[n] = (g, (parse(split_frontmatter(read(sp))[0]).get("metadata") or {}))
+            metas[n] = (g, metadata_of(parse(split_frontmatter(read(sp))[0])))
         except YamlError:
             pass
     for n, (g, meta) in metas.items():
-        for nb in meta.get("neighbours") or []:
+        for nb in neighbours_of(meta):
             if nb not in metas:
                 err("RDS117", "skills/%s/%s/SKILL.md" % (g, n), "neighbour %r does not exist" % nb)
             if nb == n:
@@ -960,8 +1003,8 @@ def check_repo(root):
                   "skills-typed": 0, "skills-model": 0}
         for g, n, sp in skills:
             try:
-                fm = parse(split_frontmatter(read(sp))[0])
-                counts["skills-" + str((fm.get("metadata") or {}).get("invocation"))] = counts.get("skills-" + str((fm.get("metadata") or {}).get("invocation")), 0) + 1
+                inv = str(metadata_of(parse(split_frontmatter(read(sp))[0])).get("invocation"))
+                counts["skills-" + inv] = counts.get("skills-" + inv, 0) + 1
             except YamlError:
                 pass
         for mm in re.finditer(r"\*\*(\d+)\*\*<!--count:([a-z0-9-]+)-->", rt):
@@ -1057,7 +1100,7 @@ def main(argv=None):
         root = os.path.abspath(a.root)
         metas = {}
         for g, n, sp in discover_skills(root):
-            metas[n] = (g, parse(split_frontmatter(read(sp))[0]).get("metadata") or {})
+            metas[n] = (g, metadata_of(parse(split_frontmatter(read(sp))[0])))
         text = render_flows(metas)
         if a.write:
             with open(os.path.join(root, "FLOWS.md"), "w", encoding="utf-8") as f:
