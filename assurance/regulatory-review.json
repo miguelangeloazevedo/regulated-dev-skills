@@ -58,7 +58,7 @@
       "id": "bc-result-signing", "scope": "A/B/C require direct signatures on each verification result by a named human independent of the author/builder, competence established by the QMS, and established Part 11 surrounding-system controls/intended-use validation. A report cannot substitute. This is stricter repository policy, not an IEC 62304 per-test-signature mandate or universal legal-applicability claim. The shipped backend cannot authenticate that system, so verification acceptance and product release remain held.",
       "status": "declared", "basis": "repository_rule", "classes": ["A", "B", "C"],
       "sources": [{"title": "IEC 62304", "edition": "2006+A1:2015", "locator": "5.1.6 and applicable verification clauses; repository policy adds the per-result signing rule", "authority": "standard"}],
-      "bindings": [{"path": "skills/regulated/verify/SKILL.md", "sha256": "8995bbdcb1ce3018cf25083b0ed73e20a49954f2b244f9310c412edf50e4e41a"}], "review": {"status": "pending"}
+      "bindings": [{"path": "skills/regulated/verify/SKILL.md", "sha256": "2bcf73d4d2f882d8a81c6be063aded301cf603a31697603b68ba5df4a98167e0"}], "review": {"status": "pending"}
     },
     {
       "id": "software-release", "scope": "Complete and evaluate software verification before release (all classes), document anomalies (all), assess their unacceptable-risk implications under 5.8.3 (B/C), identify the version and preserve/deliver the configuration under the applicable clauses. A green structural check is not a human release decision or product verification.",

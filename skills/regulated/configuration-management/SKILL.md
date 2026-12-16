@@ -1,6 +1,6 @@
 ---
 name: configuration-management
-description: "Use when controlling changes, versions or baselines. Configuration items, SOUP, change requests."
+description: "Use when controlling changes, versions or baselines. Identifies exactly what went into a build or release. Configuration items, SOUP, change requests."
 metadata:
   group: regulated
   invocation: model

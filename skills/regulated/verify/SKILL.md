@@ -1,6 +1,6 @@
 ---
 name: verify
-description: "Use when verifying a revision against its requirements."
+description: "Use when verifying a revision against its requirements. Integration and software system testing, each result recorded."
 metadata:
   group: regulated
   invocation: model
