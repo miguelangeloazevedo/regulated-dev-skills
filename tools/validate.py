@@ -357,7 +357,7 @@ def check_project(path, display=None):
         err("RDS307", disp, "backend %r supports at most evidence level %d" % (backend, CEILING[backend]))
     elif backend == "jira" and lvl == 2:
         warn("RDS307", disp, "jira at level 2 needs a signature add-on bound to the item revision; document it")
-    if not isinstance(p.get("jurisdictions") or [], list):
+    if "jurisdictions" in p and not isinstance(p.get("jurisdictions"), list):
         err("RDS308", disp, "jurisdictions must be a list, for example [eu, us]")
     for j in p.get("jurisdictions") if isinstance(p.get("jurisdictions"), list) else []:
         if j not in JURISDICTIONS:
@@ -471,6 +471,8 @@ def check_records(artefacts, roles_path=None, project_path=None, disp_root=None)
             err("RDS204", disp, "status must be one of %s" % RECORD_STATUS)
         if not fm.get("title"):
             err("RDS204", disp, "title is required")
+        if "system" in fm and not (isinstance(fm.get("system"), str) and fm.get("system").strip()):
+            err("RDS204", disp, "system must name one software system, for example system: pump")
         for field, spec in LINKS.items():
             if field not in fm:
                 continue
@@ -693,7 +695,7 @@ def coverage_report(recs, children, stale):
     by_status = {}
     for r in recs.values():
         st = r["fm"].get("status")
-        st = st if isinstance(st, str) or st is None else str(st)
+        st = st if isinstance(st, str) else ("<missing>" if st is None else str(st))
         by_status[st] = by_status.get(st, 0) + 1
     def of(t):
         return [rid for rid, r in recs.items() if r["fm"].get("type") == t]
@@ -825,7 +827,7 @@ def check_skill(root, g, n, sp):
     if meta.get("role") not in ROLES:
         err("RDS116", disp, "metadata.role must be one of %s" % ROLES)
     nb = meta.get("neighbours")
-    if not isinstance(nb, list) or not 1 <= len(nb) <= 3:
+    if not isinstance(nb, list) or not 1 <= len(nb) <= 3 or not all(isinstance(x, str) and x for x in nb):
         err("RDS117", disp, "metadata.neighbours needs one to three skill names")
     if not isinstance(meta.get("leading_word"), str) or len(meta.get("leading_word", "")) < 3:
         err("RDS118", disp, "metadata.leading_word is required")

@@ -15,6 +15,7 @@
 - A fictional non-device example, the desk break reminder: qualification ruled out in the EU and the US, a development plan that chooses its depth with reasons, and a release check that passes on structure only because its class is `none`.
 - Prose uses British spelling throughout (behaviour, artefact, towards, cancelled), checked by a test; host status names and recorded declarations keep their original spelling.
 - README: the typed-skill list names all nine typed skills, the gates no longer claim an agent can never start them, the status line counts the three examples, and the host-authority caveat sits with the assurance notes; a test keeps those statements in step with the repository.
+- Validator: an empty record status no longer stops `records --report`. A `jurisdictions` value that is not a list (such as 0 or false), a record `system` that is not one software system name and a skill neighbour that is not a name are reported with their rule codes instead of passing.
 
 ## 0.2.1
 

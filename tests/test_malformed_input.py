@@ -8,6 +8,7 @@ Run: python3 -m unittest discover -s tests
 """
 import contextlib
 import io
+import json
 import os
 import random
 import re
@@ -53,6 +54,15 @@ CASES = [
     ("standards that are a number", EX + "/AGENTS.md", "standards: [", "standards: 7\nx_old: [", cmd(EX, "--release"), "RDS309"),
     ("project block that is a list", EX + "/AGENTS.md", "rds_version: 1\n", "- rds_version\n", cmd(EX, "--release"), "RDS301"),
     ("neighbours that are a number", RISK, "  neighbours: [", "  neighbours: 7\n  x_old: [", REPO, "RDS117"),
+    ("neighbour that is a number", RISK, "  neighbours: [hazards-from-code,", "  neighbours: [7,", REPO, "RDS117"),
+    ("record status that is empty, report", REC + "tc/TC-3.md", "status: draft\n", "status: ~\n", cmd(EX, "--report"), "RDS204"),
+    ("record status that is empty, report and release", REC + "tc/TC-3.md", "status: draft\n", "status: ~\n", cmd(EX, "--report", "--release"), "RDS204"),
+    ("record status that is a number, report", REC + "tc/TC-3.md", "status: draft\n", "status: 7\n", cmd(EX, "--report"), "RDS204"),
+    ("jurisdictions that are zero", EX + "/AGENTS.md", "jurisdictions: [eu, us]\n", "jurisdictions: 0\n", cmd(EX, "--release"), "RDS308"),
+    ("jurisdictions that are empty", EX + "/AGENTS.md", "jurisdictions: [eu, us]\n", "jurisdictions: ~\n", cmd(EX), "RDS308"),
+    ("jurisdictions that are false", EX + "/AGENTS.md", "jurisdictions: [eu, us]\n", "jurisdictions: false\n", cmd(EX), "RDS308"),
+    ("software system that is a number", REC + "tr/TR-1.md", "type: tr\n", "type: tr\nsystem: 7\n", cmd(EX, "--report"), "RDS204"),
+    ("software system that is empty", REC + "tr/TR-1.md", "type: tr\n", "type: tr\nsystem: ~\n", cmd(EX, "--report"), "RDS204"),
 ]
 
 
@@ -86,9 +96,17 @@ class MalformedInput(unittest.TestCase):
         # With a per-system class map, a record's system must be one system name.
         self.edit(EX + "/AGENTS.md", lambda s: s.replace("safety_class: B\n", "safety_class:\n  pump: B\n", 1))
         self.edit(REC + "tr/TR-1.md", lambda s: s.replace("type: tr\n", "type: tr\nsystem: [pump]\n", 1))
-        r = self.run_cmd(cmd(EX, "--report"))
-        self.assertNotIn("Traceback", r.stderr, r.stderr)
-        self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)
+        self.assert_coded(self.run_cmd(cmd(EX, "--report")), "RDS204", "software system that is a list")
+
+    def test_report_is_valid_json_with_an_empty_status(self):
+        # The report groups records by status; an empty status gets its own named bucket.
+        self.edit(REC + "tc/TC-3.md", lambda s: s.replace("status: draft\n", "status: ~\n", 1))
+        try:
+            recs, children, stale = V.check_records(os.path.join(self.r, EX, "quality"), None, None, None)
+            cov = json.loads(json.dumps(V.coverage_report(recs, children, stale), sort_keys=True))
+        finally:
+            del V.errors[:], V.warnings[:]
+        self.assertEqual(cov["by_status"].get("<missing>"), 1)
 
     def test_metadata_that_is_a_list(self):
         self.edit(RISK, lambda s: re.sub(r"metadata:\n(  .*\n)+", "metadata:\n  - a\n", s, count=1))
