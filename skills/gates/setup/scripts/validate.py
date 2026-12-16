@@ -414,6 +414,10 @@ def load_records(artefacts, disp_root):
             if not isinstance(fm, dict):
                 err("RDS201", disp, "frontmatter must be a map")
                 continue
+            for field in LINKS:
+                # "verifies: SW-1" is one link, the same as "verifies: [SW-1]"; never a string of characters.
+                if isinstance(fm.get(field), str):
+                    fm[field] = [fm[field]]
             rid_ = fm.get("id", fn[:-3])
             if rid_ in recs:
                 err("RDS221", disp, "duplicate id %s (also in %s)" % (rid_, recs[rid_]["disp"]))

@@ -70,7 +70,7 @@ approval:
 
 ## Links
 
-Links are stored in one direction only, upward, as a field naming the target ids. The inverse is computed by the validator and never written, so a pair can never be stored inverted.
+Links are stored in one direction only, upward, as a field naming the target ids. The inverse is computed by the validator and never written, so a pair can never be stored inverted. A single target may be written without brackets: `verifies: SW-1` is the same link as `verifies: [SW-1]`.
 
 | Field | Source type | Target type |
 | --- | --- | --- |
