@@ -5,6 +5,7 @@
 - CI runs on Python 3.9 and 3.13, with GitHub Actions pinned to full commit SHAs and checkout credentials not persisted.
 - Every validator rule code has a test that makes it fire, and a new code without one fails the suite; earlier tests that accepted any code now assert the exact one.
 - The project check no longer takes the digits of a standard number (14971, 62304) for an edition year: `standards` entries need a year such as "ISO 14971:2019" (RDS309).
+- A link written as a single value (`result_of: TC-2`) counts as one link everywhere. Before, the release gate could match it as a substring of another id and treat a user need as validated by an unrelated test case, and the coverage report misread it as several parents or a test case without a result.
 
 ## 0.2.1
 
