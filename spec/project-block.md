@@ -32,7 +32,7 @@ standards: ["IEC 62304:2006+A1:2015", "ISO 14971:2019", "ISO 13485:2016"]
 | `class_set_by` | For software that is part of another manufacturer's product: who assigned its class, and the reference (supplier agreement, written statement). |
 | `record_system_validated` | Optional declaration/reference, required structurally for evidence level 3. It does not prove validation or clear A/B/C verification-acceptance/release holds: establish Part 11 controls, version-bound intended-use validation and QMS competence in the surrounding system. No shipped backend authenticates that evidence. |
 | `jurisdictions` | Target regulatory regions. v0.1 content covers `eu` and `us`. |
-| `standards` | Standards with the edition pinned. A skill never assumes an edition the project has not pinned. |
+| `standards` | Standards with the edition pinned: the designation, a colon and the edition year, then any amendments, for example `ISO 14971:2019` or `IEC 62304:2006+A1:2015`. A skill never assumes an edition the project has not pinned. |
 
 ## Edits
 
