@@ -1,0 +1,83 @@
+"""The non-device example passes the release gate on structure, and only because its class is `none`.
+
+Run: python3 -m unittest discover -s tests
+"""
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+EX = os.path.join(ROOT, "examples", "desk-break-reminder")
+VALIDATE = os.path.join(ROOT, "tools", "validate.py")
+
+
+def run(example, *extra):
+    return subprocess.run([sys.executable, VALIDATE, "records", os.path.join(example, "quality"),
+                           "--roles", os.path.join(example, "quality", "roles.yml"),
+                           "--project", os.path.join(example, "AGENTS.md")] + list(extra),
+                          capture_output=True, text=True)
+
+
+def copy_with_class(value):
+    tmp = tempfile.mkdtemp()
+    dst = os.path.join(tmp, "ex")
+    shutil.copytree(EX, dst)
+    path = os.path.join(dst, "AGENTS.md")
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    line = "safety_class: %s\n" % value if value else ""
+    text = re.sub(r"^safety_class: none\n", line, text, flags=re.M)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+    return tmp, dst
+
+
+class NonDeviceExample(unittest.TestCase):
+    def test_structure_and_release_gate_pass(self):
+        r = run(EX, "--report")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("0 error(s), 0 warning(s)", r.stdout)
+        r = run(EX, "--release")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("Release gate passed on structure", r.stdout)
+
+    def test_the_same_records_are_held_at_class_a(self):
+        tmp, dst = copy_with_class("A")
+        try:
+            r = run(dst, "--release")
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("RDS425", r.stdout)
+            self.assertIn("RDS405", r.stdout)
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_an_undecided_class_blocks_release(self):
+        tmp, dst = copy_with_class(None)
+        try:
+            r = run(dst, "--release")
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("RDS402", r.stdout)
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_qualification_names_its_ruling_step_and_what_would_change_it(self):
+        with open(os.path.join(EX, "quality", "records", "cls", "CLS-1.md"), encoding="utf-8") as f:
+            cls = f.read()
+        self.assertIn("MDR Art 2(1)", cls)
+        self.assertIn("520(o)(1)(B)", cls)
+        self.assertIn("## What would change this", cls)
+        self.assertNotIn("62304 4.3", cls, "no safety class is proposed for software that is not a device")
+
+    def test_plan_gives_a_reason_and_an_acceptor_for_the_depth(self):
+        with open(os.path.join(EX, "quality", "records", "plan", "PLAN-1.md"), encoding="utf-8") as f:
+            plan = f.read()
+        self.assertIn("QA/RA (alice) accepted the depth", plan)
+        self.assertIn("Left out:", plan)
+
+
+if __name__ == "__main__":
+    unittest.main()

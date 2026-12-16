@@ -104,7 +104,7 @@ jurisdictions: [eu, us]
 
 After that the agent reaches for the lifecycle skills as the work calls for them. **Typed** skills are the ones only a person starts: `/setup`, `/intake`, `/approve`, `/release`, `/impact`, `/status`.
 
-See the output first: a [class A structural example](examples/minimal-release/README.md) with complete fictional declarations but held release authorisation, and a [class B example](examples/infusion-rate-check/README.md) with additional structural gaps. Neither provides real signatures or product-release authority. The whole map is in [FLOWS.md](FLOWS.md).
+See the output first: a [class A structural example](examples/minimal-release/README.md) with complete fictional declarations but held release authorisation, a [class B example](examples/infusion-rate-check/README.md) with additional structural gaps, and a [non-device example](examples/desk-break-reminder/README.md) whose release check passes on structure because its class is `none`. None provides real signatures or product-release authority. The whole map is in [FLOWS.md](FLOWS.md).
 
 ### Your first change
 
@@ -128,7 +128,7 @@ For a first change, in this order. Typed commands you type; the others you ask f
 
 ### Class A and software that is not a device
 
-The chain is the same; the class-dependent depth is smaller. At class A, IEC 62304 does not require the B/C architecture or unit-verification activities; the approved plan and other applicable requirements still govern (see [CLASS-OBLIGATIONS.md](skills/gates/intake/CLASS-OBLIGATIONS.md)). A/B/C all require direct independent-human result signatures under repository policy. For software that is not a device, the development plan chooses the depth and QA/RA accepts it. The [class A example](examples/minimal-release/README.md) demonstrates structural completeness, not product-release authority.
+The chain is the same; the class-dependent depth is smaller. At class A, IEC 62304 does not require the B/C architecture or unit-verification activities; the approved plan and other applicable requirements still govern (see [CLASS-OBLIGATIONS.md](skills/gates/intake/CLASS-OBLIGATIONS.md)). A/B/C all require direct independent-human result signatures under repository policy. For software that is not a device, the development plan chooses the depth and QA/RA accepts it, as in the [desk break reminder](examples/desk-break-reminder/README.md). The [class A example](examples/minimal-release/README.md) demonstrates structural completeness, not product-release authority.
 
 ### Techniques, evidence and timing
 
