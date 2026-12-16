@@ -67,10 +67,12 @@
       "bindings": [{"path": "skills/gates/intake/CLASS-OBLIGATIONS.md", "sha256": "d7cfd5d1dfd824277bcd4f2e797a4a81790aa9ed149ca4a98a7581554eb5bddb"}], "review": {"status": "pending"}
     },
     {
-      "id": "qms-tool-validation", "scope": "For software used in an ISO 13485 QMS, document validation procedures, validate before first use and revalidate as appropriate after software/application changes. The approach is proportionate to risk of use. A package version, passing unit suite or declared boolean does not validate an adopting organisation's intended use.",
-      "status": "declared", "basis": "obligation",
-      "sources": [{"title": "ISO 13485", "edition": "2016", "locator": "4.1.6", "authority": "standard"}],
-      "bindings": [{"path": "spec/approval.md", "sha256": "2b691edf06d19f1ff9e51024090f15b10486c9afb627e83feb1281722b5b03c3"}], "review": {"status": "pending"}
+      "id": "qms-tool-validation", "scope": "For software used in an ISO 13485 QMS, document validation procedures, validate before first use and revalidate as appropriate after software/application changes. The approach is proportionate to risk of use. A package version, passing unit suite or declared boolean does not validate an adopting organisation's intended use. In the US, FDA's Computer Software Assurance guidance (nonbinding) describes a risk-based way to scale that validation to process risk, separate from the device risk analysis.",
+      "status": "declared", "basis": "obligation", "jurisdictions": ["EU", "US"],
+      "sources": [{"title": "ISO 13485", "edition": "2016", "locator": "4.1.6", "authority": "standard"},
+                  {"title": "Computer Software Assurance for Production and Quality Management System Software", "edition": "Final, 3 February 2026", "locator": "Sections III, V.A, V.B", "authority": "guidance"}],
+      "bindings": [{"path": "spec/approval.md", "sha256": "2b691edf06d19f1ff9e51024090f15b10486c9afb627e83feb1281722b5b03c3"},
+                   {"path": "skills/gates/setup/SKILL.md", "sha256": "b563a445fe0e97a0c9f169c344b8184311d4f858c2a5fcb6352af5882a183e66"}], "review": {"status": "pending"}
     },
     {
       "id": "reviewer-competence", "scope": "Competence rests on relevant education, training, skills and experience with retained supporting evidence. A CV supports competence but does not demonstrate that a named reviewer assessed this revision or provide independent review of their own work.",
