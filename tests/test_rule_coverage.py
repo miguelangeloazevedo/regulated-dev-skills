@@ -158,6 +158,7 @@ CASES = [
     ("standard with text after the year", EX + "/AGENTS.md", lambda s: re.sub(r"standards: \[.*\]", 'standards: ["ISO 14971:2019junk"]', s, count=1), RECORDS, "RDS309", True),
     ("standard with an amendment that has no year", EX + "/AGENTS.md", lambda s: re.sub(r"standards: \[.*\]", 'standards: ["ISO 14971:2019+AMD1:garbage"]', s, count=1), RECORDS, "RDS309", True),
     ("standard with the year in brackets", EX + "/AGENTS.md", lambda s: re.sub(r"standards: \[.*\]", 'standards: ["NIST SP 800-30 Rev. 1 (2012)"]', s, count=1), RECORDS, "RDS309", True),
+    ("standard with an unknown mark after the year", EX + "/AGENTS.md", lambda s: re.sub(r"standards: \[.*\]", 'standards: ["IEC 60601-1:2005 CSVX"]', s, count=1), RECORDS, "RDS309", True),
     ("backend without an adapter (a warning)", EX + "/AGENTS.md", lambda s: s.replace("backend: standalone\n", "backend: jira\n", 1), RECORDS, "RDS312", False),
     # ------------------------------------------------------------ roles file
     ("roles file that does not parse", EX + "/quality/roles.yml", lambda s: "\tbad: x\n" + s, RECORDS, "RDS401", True),
@@ -272,7 +273,7 @@ class RuleCoverage(unittest.TestCase):
         self.assertIn("uncommitted changes", r.stdout)
 
     def test_pinned_editions_are_accepted(self):
-        pinned = '["IEC 62304:2006+A1:2015", "EN ISO 14971:2019+A11:2021", "IEC 62366-1:2015+A1:2020", "ISO 13485:2016", "IEC 81001-5-1:2021", "ISO/TR 24971:2020", "IEC 60601-1:2005+AMD1:2012+AMD2:2020", "ISO 2000:2019", "ISO 14971:2019/Amd 1:2023", "NIST SP 800-30 Rev. 1:2012", "ISO/IEC 27001:2022"]'
+        pinned = '["IEC 62304:2006+A1:2015", "EN ISO 14971:2019+A11:2021", "IEC 62366-1:2015+A1:2020", "ISO 13485:2016", "IEC 81001-5-1:2021", "ISO/TR 24971:2020", "IEC 60601-1:2005+AMD1:2012+AMD2:2020", "ISO 2000:2019", "ISO 14971:2019/Amd 1:2023", "NIST SP 800-30 Rev. 1:2012", "ISO/IEC 27001:2022", "IEC 60601-1:2005+AMD1:2012+AMD2:2020 CSV", "IEC 60601-1:2005+AMD1:2012 CSV/COR1:2012", "AAMI TIR57:2016/(R)2023", "ISO/IEC/IEEE 12207:2017"]'
         self.write(EX + "/AGENTS.md", re.sub(r"standards: \[.*\]", "standards: " + pinned, self.read(EX + "/AGENTS.md"), count=1))
         r = self.run_cmd(RECORDS)
         self.assertNotIn("RDS309", r.stdout)
