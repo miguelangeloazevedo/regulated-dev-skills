@@ -7,6 +7,7 @@
 - The project check no longer takes the digits of a standard number (14971, 62304) for an edition year: `standards` entries need a year such as "ISO 14971:2019" (RDS309).
 - A link written as a single value (`result_of: TC-2`) counts as one link everywhere. Before, the release gate could match it as a substring of another id and treat a user need as validated by an unrelated test case, and the coverage report misread it as several parents or a test case without a result.
 - The validator reports a value of the wrong shape (a list where a name belongs, a number where a list belongs, an empty id or evidence level) with its rule code instead of stopping with a traceback, and a seeded sweep of malformed values runs in the test suite.
+- `setup` and `development-plan` describe FDA's Computer Software Assurance guidance (final, 3 February 2026) as one risk-based way to validate the agent as QMS software in the US, kept apart from the device's ISO 14971 risk analysis; the agent validation template and the regulatory review register cite it.
 
 ## 0.2.1
 

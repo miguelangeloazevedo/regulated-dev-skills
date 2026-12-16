@@ -343,9 +343,11 @@ Complete and evaluate software verification before release (all classes), docume
 
 **State:** declared
 
-For software used in an ISO 13485 QMS, document validation procedures, validate before first use and revalidate as appropriate after software/application changes. The approach is proportionate to risk of use. A package version, passing unit suite or declared boolean does not validate an adopting organisation&#x27;s intended use.
+For software used in an ISO 13485 QMS, document validation procedures, validate before first use and revalidate as appropriate after software/application changes. The approach is proportionate to risk of use. A package version, passing unit suite or declared boolean does not validate an adopting organisation&#x27;s intended use. In the US, FDA&#x27;s Computer Software Assurance guidance (nonbinding) describes a risk-based way to scale that validation to process risk, separate from the device risk analysis.
 
 **Basis:** obligation
+
+**Jurisdictions:** [&#x27;EU&#x27;, &#x27;US&#x27;]
 
 **Content bindings:**
 
@@ -354,11 +356,15 @@ For software used in an ISO 13485 QMS, document validation procedures, validate 
   {
     "path": "spec/approval.md",
     "sha256": "2b691edf06d19f1ff9e51024090f15b10486c9afb627e83feb1281722b5b03c3"
+  },
+  {
+    "path": "skills/gates/setup/SKILL.md",
+    "sha256": "b563a445fe0e97a0c9f169c344b8184311d4f858c2a5fcb6352af5882a183e66"
   }
 ]
 ```
 
-**Sources:** ISO 13485 (2016) 4.1.6
+**Sources:** ISO 13485 (2016) 4.1.6; Computer Software Assurance for Production and Quality Management System Software (Final, 3 February 2026) Sections III, V.A, V.B
 
 **Human review:** pending
 

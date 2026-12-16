@@ -16,6 +16,14 @@ What the agent does on this product (drafts records, writes code, runs tests), a
 ## Risk of the use
 What goes wrong if the agent's output is wrong, and which control catches it (human review, `/approve`, the validator, host-enforced review at evidence level 1 or above).
 
+In the US, FDA's guidance *Computer Software Assurance for Production and Quality Management System Software* (final, 3 February 2026, nonbinding) is one way to structure this section:
+
+- Intended use: direct use in the QMS (for example maintaining quality records) or use that supports it.
+- Reasonably foreseeable failures of each feature the agent is used for, and whether a failure is high process risk: one that may cause a quality problem that foreseeably compromises device safety.
+- Assurance activities and objective evidence scaled to that risk: risk-based or unscripted testing, continuous performance and data monitoring, and validation work done by others such as the tool supplier.
+
+This process-risk analysis is separate from the device's risk analysis under ISO 14971, and the guidance does not cover verification or validation of device software functions.
+
 ## Review method
 How every agent output is reviewed before it counts: who, against what, and how the review is recorded.
 
