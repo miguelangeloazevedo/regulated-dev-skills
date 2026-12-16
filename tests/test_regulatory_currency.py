@@ -104,5 +104,32 @@ class AIEnabledSoftware(unittest.TestCase):
         self.assertIn("human-AI team", s)
 
 
+class EditionAndLiability(unittest.TestCase):
+    """IEC 62304 edition 2 status (IEC SC 62A dashboard) and the revised Product Liability Directive as information."""
+
+    def test_intake_keeps_edition_1_and_dates_the_edition_2_status(self):
+        s = read("skills/gates/intake/SKILL.md")
+        self.assertIn("edition 2", s)
+        self.assertIn("IEC SC 62A", s)
+        self.assertIn("October 2029", s)
+        self.assertIn("rigour levels", s)
+
+    def test_class_obligations_states_the_checked_status(self):
+        s = read("skills/gates/intake/CLASS-OBLIGATIONS.md")
+        self.assertIn("as of 2026-12-16", s)
+        self.assertIn("committee draft", s)
+        self.assertNotIn("edition 2 is not confirmed as published", s)
+
+    def test_product_liability_is_information_only(self):
+        s = read("skills/gates/intake/SKILL.md")
+        body = s.split("\n## Reads", 1)[0].split("\n---\n", 1)[1]
+        self.assertIn("(EU) 2024/2853", body)
+        self.assertIn("9 December 2026", body)
+        self.assertIn("Information only", body)
+        self.assertIn("records no answer", body)
+        self.assertNotIn("Product Liability", re.search(r"^## Process\n(.+?)^## ", s, re.S | re.M).group(1),
+                         "liability must not become an overlay or a process step")
+
+
 if __name__ == "__main__":
     unittest.main()

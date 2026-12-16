@@ -35,7 +35,7 @@ Qualify each software/module by intended purpose and applicable jurisdiction bef
 [
   {
     "path": "skills/gates/intake/SKILL.md",
-    "sha256": "627521c0f1587ffb1eb8643bb3c379df0298046e68cfad7ffcb2faa6d176dc7b"
+    "sha256": "fe39632437aee376092aef55d712a69d81dcaf217f5fe962f0605980f7cd2fe1"
   }
 ]
 ```
@@ -68,7 +68,7 @@ The tooling never assigns a default safety class. IEC 62304 4.3 g) applies class
 [
   {
     "path": "skills/gates/intake/SKILL.md",
-    "sha256": "627521c0f1587ffb1eb8643bb3c379df0298046e68cfad7ffcb2faa6d176dc7b"
+    "sha256": "fe39632437aee376092aef55d712a69d81dcaf217f5fe962f0605980f7cd2fe1"
   }
 ]
 ```
@@ -101,7 +101,7 @@ Software-implemented risk control requirements are included in requirements to t
 [
   {
     "path": "skills/gates/intake/CLASS-OBLIGATIONS.md",
-    "sha256": "d7cfd5d1dfd824277bcd4f2e797a4a81790aa9ed149ca4a98a7581554eb5bddb"
+    "sha256": "6824ff9327259af3e55f88bc4766222ba7b8a0c516e016ebbb090a76b9ba449b"
   }
 ]
 ```
@@ -134,7 +134,7 @@ Re-evaluate the medical-device risk analysis when software requirements are esta
 [
   {
     "path": "skills/gates/intake/CLASS-OBLIGATIONS.md",
-    "sha256": "d7cfd5d1dfd824277bcd4f2e797a4a81790aa9ed149ca4a98a7581554eb5bddb"
+    "sha256": "6824ff9327259af3e55f88bc4766222ba7b8a0c516e016ebbb090a76b9ba449b"
   }
 ]
 ```
@@ -165,7 +165,7 @@ Architecture and architecture verification in 5.3.1-.4/.6 apply B/C; risk-depend
 [
   {
     "path": "skills/gates/intake/CLASS-OBLIGATIONS.md",
-    "sha256": "d7cfd5d1dfd824277bcd4f2e797a4a81790aa9ed149ca4a98a7581554eb5bddb"
+    "sha256": "6824ff9327259af3e55f88bc4766222ba7b8a0c516e016ebbb090a76b9ba449b"
   }
 ]
 ```
@@ -322,7 +322,7 @@ Complete and evaluate software verification before release (all classes), docume
 [
   {
     "path": "skills/gates/intake/CLASS-OBLIGATIONS.md",
-    "sha256": "d7cfd5d1dfd824277bcd4f2e797a4a81790aa9ed149ca4a98a7581554eb5bddb"
+    "sha256": "6824ff9327259af3e55f88bc4766222ba7b8a0c516e016ebbb090a76b9ba449b"
   }
 ]
 ```
