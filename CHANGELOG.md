@@ -3,6 +3,7 @@
 ## Unreleased
 
 - CI runs on Python 3.9 and 3.13, with GitHub Actions pinned to full commit SHAs and checkout credentials not persisted.
+- Every validator rule code has a test that makes it fire, and a new code without one fails the suite; earlier tests that accepted any code now assert the exact one.
 
 ## 0.2.1
 
