@@ -30,3 +30,5 @@ jobs:
         run: python3 tools/validate.py records examples/minimal-release/quality --roles examples/minimal-release/quality/roles.yml --project examples/minimal-release/AGENTS.md --report
       - name: Worked example
         run: python3 tools/validate.py records examples/infusion-rate-check/quality --roles examples/infusion-rate-check/quality/roles.yml --project examples/infusion-rate-check/AGENTS.md --report
+      - name: Non-device example release gate (structure)
+        run: python3 tools/validate.py records examples/desk-break-reminder/quality --roles examples/desk-break-reminder/quality/roles.yml --project examples/desk-break-reminder/AGENTS.md --release

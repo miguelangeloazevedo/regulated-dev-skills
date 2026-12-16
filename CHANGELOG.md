@@ -12,6 +12,7 @@
 - `intake` dates the IEC 62304 edition 2 status from the IEC SC 62A dashboard (second committee draft, forecast publication October 2029) and keeps the draft's rigour levels out of classification; it notes the revised EU Product Liability Directive (from 9 December 2026) as information only, with no new obligation or record.
 - The plugin ships an icon, and the README gives a one-step install pinned to the same tag as the clone line (Claude Code 2.1.275 or later).
 - `traceability`, `configuration-management` and `verify` descriptions name coverage questions, identifying what went into a build or release, and integration and system testing, so those requests reach the right skill.
+- A fictional non-device example, the desk break reminder: qualification ruled out in the EU and the US, a development plan that chooses its depth with reasons, and a release check that passes on structure only because its class is `none`.
 
 ## 0.2.1
 
