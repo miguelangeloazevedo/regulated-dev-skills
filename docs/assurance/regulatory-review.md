@@ -35,7 +35,7 @@ Qualify each software/module by intended purpose and applicable jurisdiction bef
 [
   {
     "path": "skills/gates/intake/SKILL.md",
-    "sha256": "724f54593ae2d378010f9b9808ada13e72a72998d4ff4a976fe837b59e0f33ca"
+    "sha256": "627521c0f1587ffb1eb8643bb3c379df0298046e68cfad7ffcb2faa6d176dc7b"
   }
 ]
 ```
@@ -68,7 +68,7 @@ The tooling never assigns a default safety class. IEC 62304 4.3 g) applies class
 [
   {
     "path": "skills/gates/intake/SKILL.md",
-    "sha256": "724f54593ae2d378010f9b9808ada13e72a72998d4ff4a976fe837b59e0f33ca"
+    "sha256": "627521c0f1587ffb1eb8643bb3c379df0298046e68cfad7ffcb2faa6d176dc7b"
   }
 ]
 ```

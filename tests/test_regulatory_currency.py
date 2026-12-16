@@ -72,5 +72,37 @@ class ComputerSoftwareAssurance(unittest.TestCase):
         self.assertIn("skills/gates/setup/SKILL.md", [b["path"] for b in item["bindings"]])
 
 
+class AIEnabledSoftware(unittest.TestCase):
+    """EN 18286 OJ citation, PCCP scope by jurisdiction, GMLP status."""
+
+    def test_intake_dates_the_first_ai_act_harmonised_standard(self):
+        s = read("skills/gates/intake/SKILL.md")
+        self.assertIn("EN 18286:2026", s)
+        self.assertIn("(EU) 2026/2274", s)
+        self.assertIn("14 October 2026", s)
+        self.assertIn("Art 17(3)", s)
+        self.assertIn("Art 43(4)", s)
+        self.assertRegex(frontmatter("skills/gates/intake/SKILL.md"), r"as_of: 2026-12-\d\d")
+
+    def test_intake_keeps_pccp_a_us_authorisation_and_gmlp_good_practice(self):
+        s = read("skills/gates/intake/SKILL.md")
+        self.assertIn("18 August 2025", s)
+        self.assertIn("US authorisation", s)
+        self.assertIn("IMDRF N88", s)
+        self.assertIn("not requirements", s)
+
+    def test_impact_asks_the_pccp_question_per_route(self):
+        s = read("skills/gates/impact/SKILL.md")
+        self.assertNotIn("For any route, is the change inside an authorised predetermined change control plan?", s)
+        self.assertIn("515C", s)
+        self.assertIn("Art 43(4)", s)
+        self.assertIn("does not cover the same change in the EU", s)
+
+    def test_development_plan_uses_gmlp_as_a_checklist(self):
+        s = read("skills/lifecycle/development-plan/SKILL.md")
+        self.assertIn("IMDRF N88", s)
+        self.assertIn("human-AI team", s)
+
+
 if __name__ == "__main__":
     unittest.main()

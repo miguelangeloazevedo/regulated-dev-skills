@@ -8,6 +8,7 @@
 - A link written as a single value (`result_of: TC-2`) counts as one link everywhere. Before, the release gate could match it as a substring of another id and treat a user need as validated by an unrelated test case, and the coverage report misread it as several parents or a test case without a result.
 - The validator reports a value of the wrong shape (a list where a name belongs, a number where a list belongs, an empty id or evidence level) with its rule code instead of stopping with a traceback, and a seeded sweep of malformed values runs in the test suite.
 - `setup` and `development-plan` describe FDA's Computer Software Assurance guidance (final, 3 February 2026) as one risk-based way to validate the agent as QMS software in the US, kept apart from the device's ISO 14971 risk analysis; the agent validation template and the regulatory review register cite it.
+- `intake` records EN 18286:2026 as the first AI Act harmonised standard cited in the Official Journal (14 October 2026) and what its presumption covers, AI Act Art 17(3) and 43(4), the August 2025 FDA PCCP guidance as a US-only authorisation, and the GMLP principles (IMDRF N88) as good practice; `impact` asks the planned-change question per route instead of for any route; `development-plan` uses GMLP as a planning checklist.
 
 ## 0.2.1
 

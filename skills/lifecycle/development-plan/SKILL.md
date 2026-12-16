@@ -11,7 +11,7 @@ metadata:
   reviewed_by: "models only (Gemini, GPT, Grok, Mistral, Muse); no person"
   reviewed_on: none
   as_of: 2026-12-16
-  sources: ["IEC 62304:2006+A1:2015 5.1", "ISO 13485:2016 7.3.2", "ISO 14971:2019 4.4", "ISO 13485:2016 4.1.6", "ISO 13485:2016 7.3.8", "ISO 13485:2016 7.4", "FDA CSA guidance (2026-02-03) III, V.A, V.B"]
+  sources: ["IEC 62304:2006+A1:2015 5.1", "ISO 13485:2016 7.3.2", "ISO 14971:2019 4.4", "ISO 13485:2016 4.1.6", "ISO 13485:2016 7.3.8", "ISO 13485:2016 7.4", "FDA CSA guidance (2026-02-03) III, V.A, V.B", "IMDRF N88 (2025)"]
 ---
 
 # Development plan
@@ -48,7 +48,7 @@ The approved `CLS` record, the project block, the roles file, any existing `PLAN
 
 ## AI/ML branch
 
-Plan data management: where training, tuning and test data come from, how they are kept apart, and how a model change is controlled. If a predetermined change control plan is used, say which changes it covers.
+Plan data management: where training, tuning and test data come from, how they are kept apart, and how a model change is controlled. If a predetermined change control plan is used, say which changes it covers. Use the good machine learning practice principles (IMDRF N88, January 2025) as a planning checklist, not a requirement: representative data, training data independent of test data, the performance of the human-AI team, and monitoring of the deployed model.
 
 ## Lessons from practice
 
