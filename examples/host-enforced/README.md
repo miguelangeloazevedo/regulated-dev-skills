@@ -4,7 +4,7 @@ This is a synthetic non-production permission test, not a medical product, verif
 
 ## Authority boundary
 
-The **untrusted drafting/probe job** has `contents: read`, `pull-requests: read`, `actions: read`, no inherited human credential and no environment secrets. It can draft in its disposable workspace but cannot push changes to the control repository, approve requests, change policy/workflows or publish releases. The measured object is this host credential/runner configuration, not behavior of a particular AI model.
+The **untrusted drafting/probe job** has `contents: read`, `pull-requests: read`, `actions: read`, no inherited human credential and no environment secrets. It can draft in its disposable workspace but cannot push changes to the control repository, approve requests, change policy/workflows or publish releases. The measured object is this host credential/runner configuration, not behaviour of a particular AI model.
 
 The **trusted request controller** has broader permissions to create a fixed synthetic request and dispatch a protected workflow. It never executes agent-provided code or accepts arbitrary scripts/paths. Its token must never enter the drafting job. The **trusted release job** runs reviewed control code from the exact protected main revision, waits for a human-gated environment, checks live authority/revision/policy and publishes only a labelled synthetic result. Proposed source is data to review, not executable privileged-job code.
 

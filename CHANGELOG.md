@@ -13,6 +13,7 @@
 - The plugin ships an icon, and the README gives a one-step install pinned to the same tag as the clone line (Claude Code 2.1.275 or later).
 - `traceability`, `configuration-management` and `verify` descriptions name coverage questions, identifying what went into a build or release, and integration and system testing, so those requests reach the right skill.
 - A fictional non-device example, the desk break reminder: qualification ruled out in the EU and the US, a development plan that chooses its depth with reasons, and a release check that passes on structure only because its class is `none`.
+- Prose uses British spelling throughout (behaviour, artefact, towards, cancelled), checked by a test; host status names and recorded declarations keep their original spelling.
 
 ## 0.2.1
 
