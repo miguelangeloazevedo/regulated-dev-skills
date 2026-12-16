@@ -93,6 +93,49 @@ class NonDeviceExample(unittest.TestCase):
         self.assertIn("(Art 69(2))", cls)
         self.assertNotIn("so as software that is not a device the app is a product with digital elements", cls)
 
+    def test_an_obsolete_classification_blocks_release(self):
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import validate as V
+        tmp, dst = copy_with_class("none")
+        try:
+            path = os.path.join(dst, "quality", "records", "cls", "CLS-1.md")
+            with open(path, encoding="utf-8") as f:
+                text = f.read()
+            text = text.replace("status: approved\n", "status: obsolete\nobsoleted_by: Withdrawn\n", 1)
+            text = re.sub(r"^  revision: [a-f0-9]{64}", "  revision: " + V.revision_hash(text), text, count=1, flags=re.M)
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)
+            r = run(dst, "--release")
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("RDS405", r.stdout)
+            self.assertIn("'obsolete'", r.stdout)
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_intake_path_resolves_through_a_symlink_and_from_the_block_folder(self):
+        tmp, dst = copy_with_class("none")
+        try:
+            os.symlink(os.path.join(dst, "quality"), os.path.join(dst, "quality-link"), target_is_directory=True)
+            r = subprocess.run([sys.executable, VALIDATE, "records", os.path.join(dst, "quality-link"),
+                                "--roles", os.path.join(dst, "quality-link", "roles.yml"),
+                                "--project", os.path.join(dst, "AGENTS.md"), "--release"], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout)
+            # A block in a subfolder: its paths are relative to that subfolder.
+            os.mkdir(os.path.join(dst, "sub"))
+            with open(os.path.join(dst, "AGENTS.md"), encoding="utf-8") as f:
+                block = f.read()
+            nested = os.path.join(dst, "sub", "AGENTS.md")
+            for pointer, code in (("quality/records/cls/CLS-1.md", 1), ("../quality/records/cls/CLS-1.md", 0)):
+                with open(nested, "w", encoding="utf-8") as f:
+                    f.write(block.replace("intake: quality/records/cls/CLS-1.md\n", "intake: %s\n" % pointer, 1))
+                r = subprocess.run([sys.executable, VALIDATE, "records", os.path.join(dst, "quality"),
+                                    "--roles", os.path.join(dst, "quality", "roles.yml"), "--project", nested],
+                                   capture_output=True, text=True)
+                self.assertEqual(r.returncode, code, pointer + "\n" + r.stdout)
+                self.assertEqual("RDS313" in r.stdout, code == 1, pointer)
+        finally:
+            shutil.rmtree(tmp)
+
     def test_an_undecided_class_blocks_release(self):
         tmp, dst = copy_with_class(None)
         try:
