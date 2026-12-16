@@ -3,7 +3,7 @@
 ## Unreleased
 
 - CI runs on Python 3.9 and 3.13, with GitHub Actions pinned to full commit SHAs and checkout credentials not persisted.
-- Every validator rule code has a test that makes it fire, and a new code without one fails the suite; earlier tests that accepted any code now assert the exact one.
+- Every validator rule code has a test that makes it fire, and a new code that no test names fails the suite; earlier tests that accepted any code now assert the exact one.
 - The project check no longer takes the digits of a standard number (14971, 62304) for an edition year: `standards` entries need a year such as "ISO 14971:2019" (RDS309).
 - A link written as a single value (`result_of: TC-2`) counts as one link everywhere. Before, the release gate could match it as a substring of another id and treat a user need as validated by an unrelated test case, and the coverage report misread it as several parents or a test case without a result.
 - The validator reports a value of the wrong shape (a list where a name belongs, a number where a list belongs, an empty id or evidence level) with its rule code instead of stopping with a traceback, and a seeded sweep of malformed values runs in the test suite.
@@ -20,6 +20,7 @@
 - Validator: the project block's `intake` path must point to a classification (`CLS`) record (RDS313), and `--release` with `safety_class: none` needs that record (RDS405), as the device classes already did. The desk break reminder README says exactly what its passing release check covers.
 - `intake`: the EN 18286:2026 presumption names both requirements its Annex ZA maps, Art 17(1) with points (a) to (m) and the first sentence of Art 11(1), and still nothing else.
 - Desk break reminder example: the Cyber Resilience Act scope rests on the app being sold in the EU with a network data connection (Art 2(1)), not on its not being a device, and the classification gives the transition rules for releases placed on the market before 11 December 2027 (Art 69(2), 69(3)).
+- README: `--report` output is described as it is, a JSON object followed by the diagnostics and the summary lines.
 
 ## 0.2.1
 
