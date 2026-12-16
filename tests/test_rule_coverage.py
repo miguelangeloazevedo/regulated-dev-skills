@@ -150,6 +150,7 @@ CASES = [
     ("evidence level out of range", EX + "/AGENTS.md", lambda s: s.replace("evidence_level: 0\n", "evidence_level: 7\n", 1), RECORDS, "RDS306", True),
     ("unknown jurisdiction", EX + "/AGENTS.md", lambda s: s.replace("jurisdictions: [eu, us]", "jurisdictions: [eu, xx]", 1), RECORDS, "RDS308", True),
     ("standard without an edition year", EX + "/AGENTS.md", lambda s: re.sub(r"standards: \[.*\]", 'standards: ["ISO risk management"]', s, count=1), RECORDS, "RDS309", True),
+    ("standard number without an edition", EX + "/AGENTS.md", lambda s: re.sub(r"standards: \[.*\]", 'standards: ["ISO 14971", "IEC 62304"]', s, count=1), RECORDS, "RDS309", True),
     ("backend without an adapter (a warning)", EX + "/AGENTS.md", lambda s: s.replace("backend: standalone\n", "backend: jira\n", 1), RECORDS, "RDS312", False),
     # ------------------------------------------------------------ roles file
     ("roles file that does not parse", EX + "/quality/roles.yml", lambda s: "\tbad: x\n" + s, RECORDS, "RDS401", True),
@@ -262,6 +263,13 @@ class RuleCoverage(unittest.TestCase):
         r = self.run_cmd(records_cmd(MIN, "--release", "--baseline", head))
         self.assertIn("RDS410", r.stdout)
         self.assertIn("uncommitted changes", r.stdout)
+
+    def test_pinned_editions_are_accepted(self):
+        pinned = '["IEC 62304:2006+A1:2015", "EN ISO 14971:2019+A11:2021", "IEC 62366-1:2015+A1:2020", "ISO 13485:2016", "IEC 81001-5-1:2021"]'
+        self.write(EX + "/AGENTS.md", re.sub(r"standards: \[.*\]", "standards: " + pinned, self.read(EX + "/AGENTS.md"), count=1))
+        r = self.run_cmd(RECORDS)
+        self.assertNotIn("RDS309", r.stdout)
+        self.assertEqual(r.returncode, 0, r.stdout)
 
     def test_every_rule_code_is_exercised(self):
         """A new rule code needs a test that makes it fire."""
