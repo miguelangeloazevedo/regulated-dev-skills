@@ -14,6 +14,7 @@
 - `traceability`, `configuration-management` and `verify` descriptions name coverage questions, identifying what went into a build or release, and integration and system testing, so those requests reach the right skill.
 - A fictional non-device example, the desk break reminder: qualification ruled out in the EU and the US, a development plan that chooses its depth with reasons, and a release check that passes on structure only because its class is `none`.
 - Prose uses British spelling throughout (behaviour, artefact, towards, cancelled), checked by a test; host status names and recorded declarations keep their original spelling.
+- README: the typed-skill list names all nine typed skills, the gates no longer claim an agent can never start them, the status line counts the three examples, and the host-authority caveat sits with the assurance notes; a test keeps those statements in step with the repository.
 
 ## 0.2.1
 
