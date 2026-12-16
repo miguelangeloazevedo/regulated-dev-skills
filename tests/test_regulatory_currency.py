@@ -84,6 +84,12 @@ class AIEnabledSoftware(unittest.TestCase):
         self.assertIn("Art 43(4)", s)
         self.assertRegex(frontmatter("skills/gates/intake/SKILL.md"), r"as_of: 2026-12-\d\d")
 
+    def test_en_18286_presumption_names_both_mapped_requirements(self):
+        # Annex ZA maps Art 17(1), (a) to (m), and the first sentence of Art 11(1); nothing else.
+        s = read("skills/gates/intake/SKILL.md")
+        self.assertIn("Art 17(1), including points (a) to (m), and the first sentence of Art 11(1)", s)
+        self.assertNotIn("the Art 17 quality management requirements its Annex ZA maps", s)
+
     def test_intake_keeps_pccp_a_us_authorisation_and_gmlp_good_practice(self):
         s = read("skills/gates/intake/SKILL.md")
         self.assertIn("18 August 2025", s)
