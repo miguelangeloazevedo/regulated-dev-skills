@@ -23,6 +23,7 @@
 - README: `--report` output is described as it is, a JSON object followed by the diagnostics and the summary lines.
 - Tests check that no bytecode or cache files are tracked and that the only dot paths are the plugin manifests and the CI workflow.
 - Validator: `--release` needs the classification the project block's `intake` names to be approved, not obsolete or draft (RDS405), at every class. Paths in the project block are relative to the folder of the file that holds it, and `intake` is compared as a resolved path, so a symlinked records folder is the same record set.
+- Desk break reminder example: the Cyber Resilience Act dates name all three application dates in Art 71(2), including Chapter IV from 11 June 2026.
 
 ## 0.2.1
 

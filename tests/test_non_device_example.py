@@ -92,6 +92,9 @@ class NonDeviceExample(unittest.TestCase):
         self.assertIn("(Art 69(3))", cls)
         self.assertIn("(Art 69(2))", cls)
         self.assertNotIn("so as software that is not a device the app is a product with digital elements", cls)
+        # Art 71(2): Chapter IV from 11 June 2026, Art 14 from 11 September 2026, the rest from 11 December 2027.
+        self.assertIn("Chapter IV (Articles 35 to 51, notified bodies) has applied since 11 June 2026", cls)
+        self.assertNotIn("The other requirements apply from 11 December 2027", cls)
 
     def test_an_obsolete_classification_blocks_release(self):
         sys.path.insert(0, os.path.join(ROOT, "tools"))
