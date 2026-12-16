@@ -81,8 +81,10 @@ ROLES = ["chain step", "gate", "run-once setup", "runs inside the chain", "perio
 DOCS_REQUIRED = ["What it does", "When to reach for it", "It's working if", "Where it fits"]
 DOCS_ORDER = ["What it does", "When to reach for it", "Prerequisites", "*", "Common questions", "It's working if", "Where it fits"]
 EM_DASH = "\u2014"
-# Designation, colon, edition year; then any amendments or corrigenda, each "+" or "/", a name, a colon and its year.
-STANDARD_EDITION = re.compile(r"(?=[^:]*[A-Za-z])(?=[^:]*\d)[^:]+:\s*(19|20)\d{2}(\s*[+/]\s*[A-Za-z][A-Za-z0-9 .-]*:\s*(19|20)\d{2})*")
+# Designation, colon, edition year; then any amendments or corrigenda ("+" or "/", a name, a colon and its year),
+# a reaffirmation ("/(R)" and its year) or a consolidated-version mark ("CSV"), as publishers' catalogues write them.
+STANDARD_EDITION = re.compile(r"(?=[^:]*[A-Za-z])(?=[^:]*\d)[^:]+:\s*(19|20)\d{2}"
+                              r"(\s*[+/]\s*[A-Za-z][A-Za-z0-9 .-]*:\s*(19|20)\d{2}|\s*/\s*\(R\)\s*(19|20)\d{2}|\s+CSV)*")
 
 errors = []
 warnings = []
@@ -380,7 +382,7 @@ def check_project(path, display=None):
             if not isinstance(s, str):
                 err("RDS309", disp, "standard %r must be text: the designation, a colon and the edition year, for example \"ISO 14971:2019\"" % (s,))
             elif not STANDARD_EDITION.fullmatch(s.strip()):
-                err("RDS309", disp, "standard %r has no pinned edition year after the designation, for example \"ISO 14971:2019\"" % s)
+                err("RDS309", disp, "standard %r is not written as the designation, a colon and the edition year, then any amendments, for example \"ISO 14971:2019\" or \"IEC 62304:2006+A1:2015\"" % s)
     return p
 
 
