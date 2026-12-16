@@ -17,6 +17,6 @@ python3 tools/validate.py records examples/desk-break-reminder/quality \
   --project examples/desk-break-reminder/AGENTS.md --release
 ```
 
-It exits 0 and says the release gate passed on structure: the records are complete, linked and approved for the class the project block declares. It does not show the qualification is right. A person decided `none` with `/intake` and `/approve`; the validator only reads it. Set `safety_class: A` in a copy and the same command fails with `RDS425` (release held) and `RDS405` (no risk management report or design review).
+It exits 0 and says the release gate passed on structure: the project block points to the classification record, every record in scope is approved, each requirement has a passing current result and each user need a passing validation result. It does not show the qualification is right. A person decided `none` with `/intake` and `/approve`; the validator only reads it. Set `safety_class: A` in a copy and the same command fails with `RDS425` (release held) and `RDS405` (no risk management report or design review).
 
 The names, approvals, host references (`ref: example`), results and baseline are fictional and demonstrate record structure only. Never reuse them as evidence. Nothing here qualifies a real product: the claims decide it, and a claim to prevent or alleviate a disease gives software a medical purpose in the EU.

@@ -368,6 +368,8 @@ def check_project(path, display=None):
         err("RDS310", disp, "safety_class must be A, B, C or none, or a map of software system to one of those; leave it out while it is not decided")
     if p.get("backend") and p.get("backend") != "standalone":
         warn("RDS312", disp, "backend %r has no adapter in this version; only standalone is implemented" % p.get("backend"))
+    if "intake" in p and not (isinstance(p.get("intake"), str) and p.get("intake").strip()):
+        err("RDS313", disp, "intake must be the path to the CLS record, for example quality/records/cls/CLS-1.md")
     if "safety_class" not in p:
         warn("RDS311", disp, "no safety class decided: class-dependent checks are not run. Decide it with /intake, or record the chosen depth in the PLAN")
     if not isinstance(p.get("standards"), list) or not p.get("standards"):
@@ -609,6 +611,12 @@ def check_records(artefacts, roles_path=None, project_path=None, disp_root=None)
                     suspect.append(rid)
                     warn("RDS222", r["disp"], "SUSPECT: parent %s %s; re-review this record" % (pid, why))
     SUSPECT[:] = sorted(set(suspect))
+    pointer = project.get("intake") if isinstance(project, dict) else None
+    if isinstance(pointer, str) and pointer.strip():
+        target = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(project_path)), pointer.strip()))
+        hit = [r for r in recs.values() if os.path.normpath(os.path.abspath(r["path"])) == target]
+        if not hit or hit[0]["fm"].get("type") != "cls":
+            err("RDS313", rel(project_path, disp_root), "intake must point to the CLS record that classifies the product; %r is not a CLS record among the records checked" % pointer)
     invalid_paths = {path for _code, path, _message in errors}
     for record in recs.values():
         record["structural_valid"] = record.get("structural_valid", True) and record["disp"] not in invalid_paths
@@ -678,9 +686,11 @@ def release_gate(recs, cov, project_path, disp, baseline=None):
         claims = any("62304" in str(s) for s in (proj.get("standards") if isinstance(proj.get("standards"), list) else []))
         sc = proj.get("safety_class")
         device = sc in ("A", "B", "C") or (isinstance(sc, dict) and any(v in ("A", "B", "C") for v in sc.values()))
+        have = {r["fm"].get("type") for r in recs.values() if isinstance(r["fm"].get("type"), str)}
+        if not device and "safety_class" in proj and "cls" not in have:
+            err("RDS405", "records", "release blocker: a decided safety class needs the classification that decided it (CLS record)")
         if device:
             err("RDS425", "signing system", "verification acceptance and product release HELD: A/B/C require direct independent-human result signatures, QMS-established competence and established Part 11 system controls/intended-use validation. This backend cannot authenticate that surrounding system; metadata, validation references and GitHub host predicates cannot clear this hold")
-            have = {r["fm"].get("type") for r in recs.values() if isinstance(r["fm"].get("type"), str)}
             for typ, what in (("cls", "a classification"), ("plan", "a development plan"), ("un", "user needs"), ("sw", "software requirements"), ("rmr", "a risk management report"), ("rev", "a design review")):
                 if typ not in have:
                     err("RDS405", "records", "release blocker: device software needs %s (%s record)" % (what, TYPES[typ]))
