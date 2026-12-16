@@ -225,7 +225,7 @@ Current tagged version: **[v0.2.1](https://github.com/miguelangeloazevedo/regula
 
 Every skill remains `status: draft` until a named person reviews it. The test suite (`tests/`) runs in CI with the three examples and executes the first-change walkthrough's commands, checking its expected stale-approval warnings and release blockers. These checks establish structure and documented command behaviour, not regulatory correctness or product verification.
 
-`--report` prints the trace and coverage as JSON for import into another system. Regulatory content cites standards, law and official guidance by article or clause, never reproduces standard text, and carries an `as_of` date; checking a citation needs no private service. Changes: [CHANGELOG.md](CHANGELOG.md).
+`--report` prints the trace and coverage as a JSON object, followed by the diagnostics and the summary lines; take the object for import into another system. Regulatory content cites standards, law and official guidance by article or clause, never reproduces standard text, and carries an `as_of` date; checking a citation needs no private service. Changes: [CHANGELOG.md](CHANGELOG.md).
 
 ## Author
 
