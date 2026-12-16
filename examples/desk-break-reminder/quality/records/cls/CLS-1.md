@@ -4,13 +4,13 @@ type: cls
 title: Qualification of the desk break reminder
 status: approved
 authored_by: bob
-sources: ["MDR Art 2(1)", "MDCG 2019-11 3.1", "FD&C Act 520(o)(1)", "FDA General Wellness guidance (2026-01-06)", "Regulation (EU) 2024/2847 Art 2(2), 14, 71(2)"]
+sources: ["MDR Art 2(1)", "MDCG 2019-11 3.1", "FD&C Act 520(o)(1)", "FDA General Wellness guidance (2026-01-06)", "Regulation (EU) 2024/2847 Art 2(1), 2(2), 14, 69(2), 69(3), 71(2)"]
 as_of: 2026-12-16
 approval:
   by: alice
   role: qa_ra
   on: 2026-12-16
-  revision: 6e21f01ff808fbeaf10d87d57081e77e1a9e87d635130604944d1a143fceb101
+  revision: 538ef8704eef20396bfb8f736360f1b12462b0104a6f508beeeb5a535bebbcda
   ref: example
 ---
 
@@ -31,4 +31,4 @@ none. IEC 62304 is not claimed; the development plan sets the depth and records 
 A claim to prevent, treat or alleviate a disease or condition (for example "reduces the risk of deep vein thrombosis"), a user group defined by a condition (for example "after surgery"), or a feature that measures a physiological parameter. Any of these goes back to `/intake` before it ships. In the EU a claim of preventing or alleviating disease is a medical purpose under Art 2(1); in the US the change is assessed again against 520(o)(1)(B) and the guidance's two factors.
 
 ## Overlays
-AI: none. Cybersecurity: the EU Cyber Resilience Act (Regulation (EU) 2024/2847) excludes devices under the MDR (Art 2(2)), so as software that is not a device the app is a product with digital elements under it; reporting of actively exploited vulnerabilities and severe incidents (Art 14) applies from 11 September 2026 and the other obligations from 11 December 2027 (Art 71(2)). Usability: IEC 62366-1 does not apply; usability work is a product choice. Personal data: GDPR applies to the stored break history; the privacy owner decides whether any of it is data concerning health.
+AI: none. Cybersecurity: the EU Cyber Resilience Act (Regulation (EU) 2024/2847) applies to a product with digital elements made available on the EU market whose intended purpose or reasonably foreseeable use includes a data connection to a device or network (Art 2(1)). The app is sold through app stores in the EU and syncs its settings and break history with the vendor's server, so both conditions hold; the exclusion for devices under the MDR (Art 2(2)) does not apply because it is not a device. Reporting of actively exploited vulnerabilities and severe incidents (Art 14) applies from 11 September 2026 (Art 71(2)), including for releases placed on the market before 11 December 2027 (Art 69(3)). The other requirements apply from 11 December 2027; a release placed on the market before that date comes under them only if it is substantially modified from that date (Art 69(2)). Usability: IEC 62366-1 does not apply; usability work is a product choice. Personal data: GDPR applies to the stored break history; the privacy owner decides whether any of it is data concerning health.
