@@ -22,6 +22,7 @@
 - Desk break reminder example: the Cyber Resilience Act scope rests on the app being sold in the EU with a network data connection (Art 2(1)), not on its not being a device, and the classification gives the transition rules for releases placed on the market before 11 December 2027 (Art 69(2), 69(3)).
 - README: `--report` output is described as it is, a JSON object followed by the diagnostics and the summary lines.
 - Tests check that no bytecode or cache files are tracked and that the only dot paths are the plugin manifests and the CI workflow.
+- Validator: `--release` needs the classification the project block's `intake` names to be approved, not obsolete or draft (RDS405), at every class. Paths in the project block are relative to the folder of the file that holds it, and `intake` is compared as a resolved path, so a symlinked records folder is the same record set.
 
 ## 0.2.1
 
