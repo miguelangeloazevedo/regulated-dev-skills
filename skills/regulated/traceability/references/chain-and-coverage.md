@@ -50,7 +50,7 @@ Preserve a host-defined structural metric under its own name, with its predicate
 
 Keep a supplementary per-need **validation inventory** alongside requirement verification: planned method/case, unexecuted/blocked activity, observed outcome, representative baseline and applicable evidence/report revision. These are human-reviewed assessment dimensions, **not extra validator fields**. The routine standalone report summarises verification relations, not a separate validation inventory; the release gate separately checks passing validation links for needs. Do not present one as the other.
 
-For problems, preserve discovery evidence, correction verification and regression coverage as separate relations/claims. A source test explains where a defect was found; a later test must establish the actual correction and applicable regression result. Review every closure route against the same evidence policy. A terminal or canceled task, or a populated closure field, does not prove the action's completion, effectiveness or justified cancellation.
+For problems, preserve discovery evidence, correction verification and regression coverage as separate relations/claims. A source test explains where a defect was found; a later test must establish the actual correction and applicable regression result. Review every closure route against the same evidence policy. A terminal or cancelled task, or a populated closure field, does not prove the action's completion, effectiveness or justified cancellation.
 
 ### Trace-review worksheet
 

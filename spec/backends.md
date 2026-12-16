@@ -71,7 +71,7 @@ Determine support **per record type and gate**, not per app. Establish the autho
 
 Level 2 additionally requires the level-1 controls and a revision-bound signature with verified identity, as defined in [approval.md](approval.md). Do not infer that capability from an approval feature or claim it for every record because one type supports a signing path. Preserve content/dependency freshness through rework and policy changes; do not copy an earlier decision to new content.
 
-Use the app's locked dependency versions when assessing source behavior. A newer library checkout or configuration declaration is not proof of the installed/deployed version, saved tenant configuration or enforcement. Unsupported capabilities and unverified controls must remain explicit; the adapter cannot silently downgrade the requested evidence level.
+Use the app's locked dependency versions when assessing source behaviour. A newer library checkout or configuration declaration is not proof of the installed/deployed version, saved tenant configuration or enforcement. Unsupported capabilities and unverified controls must remain explicit; the adapter cannot silently downgrade the requested evidence level.
 
 ## Rules for every adapter
 

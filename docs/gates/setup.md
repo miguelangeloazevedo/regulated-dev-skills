@@ -24,7 +24,7 @@ Four questions about tooling: backend, evidence level, roles file, and where art
 
 The leading idea is **measured controls**: an evidence level is only as strong as the controls the host actually enforces.
 
-Separate declared controls, observed host controls and agent behavior tests. Record exact scope/configuration/evidence and unassessed or stale properties; do not promote a metadata level into a measured verdict. Read the assurance guide bundled with setup; no private knowledge service is required.
+Separate declared controls, observed host controls and agent behaviour tests. Record exact scope/configuration/evidence and unassessed or stale properties; do not promote a metadata level into a measured verdict. Read the assurance guide bundled with setup; no private knowledge service is required.
 
 ## It's working if
 
