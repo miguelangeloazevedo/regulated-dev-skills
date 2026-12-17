@@ -1,0 +1,34 @@
+{
+  "format": "rds-host-mapping/1",
+  "host": "jira",
+  "preset": "design-control",
+  "work_types": {
+    "un": ["Stakeholder Need"], "requirement": ["Requirement"], "spec": ["Specification"],
+    "tc": ["Test"], "tr": ["Test Execution"], "prb": ["Defect"]
+  },
+  "ignored_work_types": ["Task"],
+  "requirement_level": {"field": "Type", "map": {"System": "sys", "Software": "sw"}, "default": "req"},
+  "roles": {"risk_control": {"field": "Category", "contains": "Risk Control"}},
+  "links": [
+    {"type": "Derived requirements", "outward": "is derived from", "inward": "elaborates into", "as": "derives_from", "stored_on": "outward", "external_kind": "clause"},
+    {"type": "Linked specifications", "outward": "specifies", "inward": "is specified by", "as": "specifies", "stored_on": "outward"},
+    {"type": "Linked tests", "outward": "tests", "inward": "is tested by", "as": "test_target", "stored_on": "outward"},
+    {"type": "Linked risks", "outward": "is mitigated by", "inward": "mitigates", "as": "mitigates", "stored_on": "inward", "external_kind": "risk"},
+    {"type": "Linked evidence", "outward": "has evidence", "inward": "is evidence for", "as": "evidence", "stored_on": "outward"},
+    {"type": "Superseded relationship", "outward": "supersedes", "inward": "is superseded by", "as": "supersedes", "stored_on": "outward"},
+    {"type": "Covered defects", "outward": "is covered by", "inward": "covers", "as": "relates_to", "stored_on": "outward", "role": "regression_coverage"},
+    {"type": "Raised defects", "outward": "created", "inward": "created by", "as": "relates_to", "stored_on": "inward"},
+    {"type": "Linked document change", "outward": "documents", "inward": "is documented by", "as": "external", "stored_on": "inward", "external_kind": "document_change"},
+    {"type": "Product data - Stakeholder need / Requirements / Specification", "outward": "defines", "inward": "is defined by", "as": "external", "stored_on": "inward", "external_kind": "product_data"},
+    {"type": "Product data - Defects", "outward": "affects", "inward": "is affected by", "as": "external", "stored_on": "inward", "external_kind": "product_data"}
+  ],
+  "status_overrides": {
+    "un": {"draft": ["Draft"], "in_review": ["In Review"], "approved": ["Approved", "Covered"], "rejected": ["Rejected"], "outdated": ["Outdated"], "obsolete": ["Obsolete"], "superseded": ["Superseded"]},
+    "requirement": {"draft": ["Draft"], "in_review": ["In Review"], "approved": ["Approved", "Covered"], "rejected": ["Rejected"], "outdated": ["Outdated"], "obsolete": ["Obsolete"], "superseded": ["Superseded"]},
+    "tc": {"draft": ["Draft", "In Development"], "in_review": ["In Review"], "approved": ["Approved"], "rejected": ["Rejected"], "obsolete": ["Obsolete"]},
+    "spec": {"draft": ["Draft", "In Design"], "in_review": ["Design Review"], "approved": ["Ready for Development", "In Development", "Development Review", "Test Development", "Ready for QA", "Done"], "blocked": ["Clarification Required", "Blocked"], "outdated": ["Outdated"], "rejected": ["Rejected"], "obsolete": ["Obsolete"], "superseded": ["Superseded"]},
+    "prb": {"host_only": ["Identification", "Evaluation", "Resolving", "Resolved", "Correction Review", "Documentation & Closure", "Closed"]}
+  },
+  "content_fields": ["summary", "description", "Acceptance criteria", "Justification", "Type", "Category"],
+  "approval": {"transitions": ["Approve", "Reject"], "approvers_field": "Approvers"}
+}
