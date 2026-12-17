@@ -17,6 +17,7 @@ Status: draft 0.1, experimental. This is the contract every skill, adapter, vali
 | [backends.md](backends.md) | The action contract and what each backend can and cannot give you |
 | [hosts.md](hosts.md) | Jira, Notion and GitHub reads, document registers, snapshots and gated draft fields |
 | [audit-trail.md](audit-trail.md) | Audit-trail checks, evidence bundles and human review records |
+| [mcp.md](mcp.md) | Opt-in MCP tools, prompts, resources and write boundaries |
 | [extraction.md](extraction.md) | Stable identity and reconcile rules for the reverse-engineering skills |
 
 Vocabulary, once, so the other files can stay short:
