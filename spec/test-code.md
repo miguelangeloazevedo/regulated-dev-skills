@@ -8,7 +8,7 @@ python3 tools/rds_testscan.py scan --root src --snapshot capture/snapshot.json -
 python3 tools/rds_graph.py report --records quality --scan-tests src --json
 ```
 
-The standalone scan accepts repeatable `--include GLOB`, `--exclude GLOB` and `--id-pattern REGEX` options and `--list-unreferenced`. The graph report accepts repeatable `--scan-include GLOB` and `--scan-exclude GLOB` with `--scan-tests`. It adds `test_code` to JSON reports and a short summary to text reports. Without `--scan-tests`, no source scan takes place.
+The standalone scan accepts repeatable `--include GLOB`, `--exclude GLOB` and `--id-pattern REGEX` options and `--list-unreferenced`. The graph report accepts repeatable `--scan-include GLOB` and `--scan-exclude GLOB` with `--scan-tests`. It adds `test_code` to JSON reports and a short summary to text reports. Without `--scan-tests`, no source scan takes place. Impact analysis follows the same rule for changed test files: without `--scan-tests` it does not open them (see [change control](change-control.md#change-impact-analysis)).
 
 ## Discovery and extraction
 

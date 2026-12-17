@@ -2,6 +2,10 @@
 
 The Jira Cloud and Notion export commands are read-only. Check the mapping against the host before exporting: a changed or ambiguous name is drift, not an instruction to repair the site. `setup` does not accept Jira, Qity or Notion as an authoring backend. The library write helpers are separate, explicitly gated operations; they never create records, add links or transition workflows.
 
+## What the tests cover
+
+The Jira and Notion readers and writers follow the public Jira Cloud REST and Notion API documentation. Their tests replay hand-built responses written from that documentation, including the comment and draft-field writes. Work-type names, field names, statuses and link texts in the presets, including the Design Control for Jira preset, describe a typical configuration and may differ on your site: run `check-mapping` against it before relying on a preset, preview every write, and confirm the result on the host.
+
 ## Jira Cloud
 
 Set `RDS_JIRA_SITE` to the HTTPS tenant origin (no trailing slash). With basic authentication set `RDS_JIRA_EMAIL` and `RDS_JIRA_API_TOKEN`. With bearer authentication set `RDS_JIRA_BEARER` and `RDS_JIRA_CLOUD_ID`; the reader calls the corresponding cloud API gateway. Use a reader identity with access limited to the intended projects. Secrets are not mapping keys or CLI arguments.

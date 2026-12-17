@@ -17,9 +17,11 @@ from rds_yaml import YamlError, parse
 
 VERSION = '0.4.0'
 _HERE = Path(__file__).resolve().parent
-# Next to the script when copied into a project (tools/rds/presets), else the repository's presets/.
-PRESETS = next((path for path in (_HERE / 'presets', _HERE.parent / 'presets') if path.is_dir()),
-               _HERE.parent / 'presets')
+# This repository's tools/ use its presets/; a copy made by /setup (tools/rds/) uses only the
+# presets/ copied beside it. No other folder is searched, so a stray presets tree is never picked up.
+PRESETS = (_HERE.parent / 'presets'
+           if _HERE.name == 'tools' and (_HERE.parent / 'skills' / 'gates' / 'setup' / 'scripts').is_dir()
+           else _HERE / 'presets')
 
 
 class HostError(RuntimeError):

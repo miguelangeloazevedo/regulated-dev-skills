@@ -215,6 +215,27 @@ class Negative(unittest.TestCase):
             self.assertIn("RDS170 skills/gates/setup/scripts/" + name, r.stdout)
         self.assertIn("has no source in this repository", r.stdout)
 
+    def test_bundle_check_compares_bytes_and_every_bundled_file(self):
+        scripts = self.d + "/r/skills/gates/setup/scripts/"
+        _write(scripts + "rds_extra.py", "print('not from this repository')\n")
+        preset = scripts + "presets/jira/generic.json"
+        with open(preset, "rb") as f:
+            data = f.read()
+        with open(preset, "wb") as f:
+            f.write(data.replace(b"\n", b"\r\n"))
+        for base in (self.d + "/r/presets/notion/", scripts + "presets/notion/"):
+            with open(base + "same.bin", "wb") as f:
+                f.write(b"\xff\xfe")
+        with open(self.d + "/r/presets/notion/differs.bin", "wb") as f:
+            f.write(b"\xff")
+        with open(scripts + "presets/notion/differs.bin", "wb") as f:
+            f.write(b"\xfe")
+        r = self.run_cmd(["python3", "tools/validate.py", "repo"])
+        self.assertNotIn("Traceback", r.stderr)
+        for name in ("rds_extra.py", "presets/jira/generic.json", "presets/notion/differs.bin"):
+            self.assertIn("RDS170 skills/gates/setup/scripts/" + name, r.stdout)
+        self.assertNotIn("presets/notion/same.bin", r.stdout)
+
 
 def make(name, path, fn, code):
     def t(self):

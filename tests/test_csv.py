@@ -71,6 +71,13 @@ class CsvTests(unittest.TestCase):
         self.assertEqual(guarded, {"source": "'=need", "kind": "evidence", "target": "'+doc",
                                    "source_status": "'@status", "target_status": "", "target_exists": "false"})
 
+    def test_formula_guard_covers_leading_spaces_and_line_breaks(self):
+        import rds_graph as graph
+        for value in ("  =1+1", " @cmd", "\n=1+1", "\r\n-1"):
+            with self.subTest(value=value):
+                self.assertEqual(graph._cell(value), "'" + value)
+        self.assertEqual(graph._cell("plain - text"), "plain - text")
+
     def test_excel_and_stdout_are_byte_exact_on_both_commands(self):
         for command, option, header in ((VALIDATOR, "--csv", RECORDS), (SNAPSHOT, "--csv-links", LINKS)):
             for excel in (False, True):

@@ -280,7 +280,8 @@ def _validate_envelope(data, path):
         raise GraphError("RDS501", path, "invalid unmapped entry")
     event = {"record": _text, "at": _text,
              "kind": lambda v: v in ("create", "field", "status", "link", "comment", "comment_edit"),
-             "actor": lambda v: _object(v, {"id": _text, "name": _text})}
+             # Unknown attribution stays null; it is never replaced by an invented identity.
+             "actor": lambda v: _object(v, {key: lambda x: x is None or _text(x) for key in ("id", "name")})}
     if not _objects(data["events"], event, {"field": lambda v: v is None or _text(v), "host_id": _text}):
         raise GraphError("RDS501", path, "invalid event entry")
 
@@ -344,7 +345,8 @@ def _cell(value):
     if isinstance(value, bool):
         return "true" if value else "false"
     text = "" if value is None else str(value)
-    return "'" + text if text.startswith(("=", "+", "-", "@", "\t", "\r")) else text
+    # Spreadsheets treat a leading =, +, -, @, tab or line break (after spaces) as a formula.
+    return "'" + text if text.lstrip(" ").startswith(("=", "+", "-", "@", "\t", "\r", "\n")) else text
 
 
 def _write_csv(destination, columns, rows, excel):
