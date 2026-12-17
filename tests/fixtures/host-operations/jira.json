@@ -1,0 +1,16 @@
+{
+  "search": {"isLast": true, "issues": [
+    {"id": "10001", "key": "SPEC-1", "fields": {
+      "summary": "Inspection procedure", "status": {"id": "1", "name": "In effect"},
+      "customfield_10100": "SPEC-1", "customfield_10101": "1",
+      "customfield_10102": {"accountId": "owner-1", "displayName": "Rowan Example"},
+      "customfield_10103": {"accountId": "reviewer-1", "displayName": "Robin Example"},
+      "customfield_10104": "2026-06-01T11:00:00.000+0100", "customfield_10105": "2026-06-02",
+      "customfield_10106": null,
+      "description": {"type": "doc", "version": 1, "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Inspect the instrument."}]}]}
+    }}
+  ]},
+  "issue": {"id": "10001", "key": "SPEC-1", "fields": {
+    "customfield_12345": {"type": "doc", "version": 1, "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Draft inspection note"}]}]}
+  }}
+}

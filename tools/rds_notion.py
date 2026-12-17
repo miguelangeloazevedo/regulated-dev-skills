@@ -6,8 +6,11 @@ from urllib.parse import quote, unquote, urlencode
 
 from rds_hosts import (BAD_SHAPE, Client, Findings, HostError, array, cli_error,
                        comment_preview, credential, cursor_pages, expand_mapping,
-                       load_mapping, normal_record, print_gaps, revision,
-                       snapshot, text, write_snapshot)
+                       digest, load_mapping, normal_record, print_gaps, revision,
+                       snapshot, text, utc, write_snapshot)
+from rds_drafts import CEILING as DRAFT_CEILING, draft_values, protected_fields, verify_draft
+from rds_register import (CEILING as REGISTER_CEILING, actors, check_rows, register_arguments,
+                          register_mapping, register_output, save_page_baseline, scalar)
 from validate import LINKS, TYPES
 
 SITE = 'https://api.notion.com'
@@ -225,6 +228,196 @@ class Notion:
                         data_sources=sources, approval_evidence_level=0, edit_history=False)
 
 
+READ_CEILING = ('Visible structure only. This does not establish edit history, execution, approval or authenticated identity.')
+
+
+def _page_path(page_id):
+    try:
+        return '/v1/pages/' + notion_id(page_id)
+    except BAD_SHAPE:
+        raise HostError('RDS702', 'Expected a Notion page id.') from None
+
+
+def page_activity(page_id, transport=None):
+    """Return visible creation and last-edit metadata, not page history."""
+    path = _page_path(page_id)
+    page = Notion(transport).client.request('GET', path)
+    try:
+        result = {key: page[key] for key in ('created_time', 'created_by', 'last_edited_time',
+                                             'last_edited_by', 'archived', 'in_trash')}
+        if any(type(result[key]) is not bool for key in ('archived', 'in_trash')):
+            raise ValueError('Invalid page flags')
+        for key in ('created_by', 'last_edited_by'):
+            notion_id(result[key]['id'])
+        for key in ('created_time', 'last_edited_time'):
+            utc(text(result[key]))
+    except BAD_SHAPE:
+        raise HostError('RDS701', 'Missing or malformed page activity.') from None
+    return dict(result, page_id=page_id, complete=True, edit_history=False, ceiling=READ_CEILING)
+
+
+_RICH_BLOCKS = {'paragraph', 'heading_1', 'heading_2', 'heading_3', 'heading_4', 'bulleted_list_item',
+                'numbered_list_item', 'to_do', 'toggle', 'quote', 'callout', 'code'}
+
+
+def _block_text(kind, payload):
+    if kind == 'table_row':
+        return [rich_text(cell) for cell in array(payload['cells'])]
+    if kind in {'child_page', 'child_database'}:
+        return text(payload['title'])
+    if kind == 'equation':
+        return text(payload['expression'])
+    if kind in _RICH_BLOCKS:
+        return rich_text(payload['rich_text'])
+    if 'caption' in payload:
+        return rich_text(payload['caption'])
+    return ''
+
+
+def fingerprint(page_id, transport=None, *, expected_last_edit=None):
+    """Hash the ordered visible block types and text, or raise without a hash."""
+    path = _page_path(page_id)
+    client = Notion(transport).client
+    seen = {page_id.replace('-', '').lower()}
+
+    def last_edit():
+        value = text(client.request('GET', path)['last_edited_time'])
+        utc(value)
+        return value
+
+    def children(parent, depth):
+        if depth > 8:
+            raise ValueError('Depth limit exceeded')
+        cursor, cursors, blocks = None, set(), []
+        for _ in range(50):
+            params = {'page_size': 100}
+            if cursor is not None:
+                params['start_cursor'] = cursor
+            page = client.request('GET', '/v1/blocks/' + parent + '/children?' + urlencode(params))
+            more, cursor = page['has_more'], page.get('next_cursor')
+            if type(more) is not bool or (not more and cursor is not None):
+                raise ValueError('Missing or inconsistent continuation')
+            if more:
+                cursor = text(cursor)
+                if cursor in cursors:
+                    raise ValueError('Repeated cursor')
+                cursors.add(cursor)
+            batch = array(page['results'])
+            if len(batch) > 100:
+                raise ValueError('Too many results for page size')
+            for block in batch:
+                block_id = notion_id(block['id'])
+                key = block_id.replace('-', '').lower()
+                if key in seen or len(seen) > 5000:
+                    raise ValueError('Repeated block id or block limit exceeded')
+                seen.add(key)
+                kind, nested = text(block['type']), block['has_children']
+                if kind == 'unsupported' or type(nested) is not bool or not isinstance(block[kind], dict):
+                    raise ValueError('Unsupported or malformed block')
+                value = _block_text(kind, block[kind])
+                blocks.append({'type': kind, 'text': value,
+                               'children': children(block_id, depth + 1) if nested else []})
+            if not more:
+                return blocks
+        raise ValueError('Pagination limit exceeded')
+
+    try:
+        before = last_edit()
+        if expected_last_edit is not None and before != expected_last_edit:
+            raise HostError('RDS721', 'Page changed during read.')
+        blocks = children(page_id, 1)
+        if last_edit() != before:
+            raise HostError('RDS721', 'Page changed during read.')
+        return {'page_id': page_id, 'fingerprint': digest(blocks), 'read_at': utc(),
+                'last_edited_time': before, 'complete': True, 'ceiling': READ_CEILING}
+    except BAD_SHAPE:
+        raise HostError('RDS720', 'Incomplete Notion block read: malformed, repeated, unsupported or over limit.') from None
+
+
+def baseline(page_id, document, revision, out, transport=None):
+    def capture():
+        value = fingerprint(page_id, transport)
+        return {key: value[key] for key in ('page_id', 'fingerprint', 'read_at', 'last_edited_time')}
+
+    return save_page_baseline(out, document, revision, capture)
+
+
+def check_register(mapping, transport=None, *, baselines=None):
+    config = register_mapping(mapping, 'notion')
+    try:
+        source = notion_id(config['data_source_id'])
+    except BAD_SHAPE:
+        raise HostError('RDS722', 'The Notion register requires a data source id.') from None
+    reader = Notion(transport)
+    read, seen, rows = Findings(), set(), []
+    for page in reader.query(source, read):
+        obj = source
+        try:
+            obj = notion_id(page['id'])
+            canonical_id = obj.lower().replace('-', '')
+            if canonical_id in seen:
+                raise ValueError('Repeated page')
+            seen.add(canonical_id)
+            props = page['properties']
+            row = {'object': obj, 'live_fingerprint': None, 'baseline_fingerprint': None}
+            for key, name in config['fields'].items():
+                prop = props.get(name)
+                value = property_value(prop) if prop is not None else None
+                if key in ('owner', 'approved_by'):
+                    row[key] = actors(value, 'id')
+                else:
+                    if key in ('approved_at', 'effective_date') and isinstance(value, dict):
+                        value = value.get('start')
+                    row[key] = scalar(value)
+            rows.append(row)
+            last_edit = text(page['last_edited_time'])
+            row['live_fingerprint'] = fingerprint(obj, transport, expected_last_edit=last_edit)['fingerprint']
+        except HostError as error:
+            read.failed(obj, error)
+        except BAD_SHAPE:
+            read.malformed(obj)
+    return check_rows(rows, config, read, baselines, 'page', SITE)
+
+
+def _draft_text(value):
+    return {'rich_text': [{'type': 'text', 'text': {'content': value[i:i + 2000]}}
+                          for i in range(0, len(value), 2000)]}
+
+
+def update_draft_fields(page_id, values, mapping, transport, write=False, fingerprint=None):
+    path = _page_path(page_id)
+    mapping, selected = draft_values(mapping, 'notion', values, lambda field: bool(field.strip()))
+    properties = {field: _draft_text(value) for field, value in selected.items()}
+    if 'draft_state' in mapping:
+        state = mapping['draft_state']
+        properties[state['field']] = {'select': {'name': state['value']}}
+    if 'draft_fingerprint' in mapping:
+        properties[mapping['draft_fingerprint']] = _draft_text(digest(properties))
+    body = {'properties': properties}
+    result = dict(comment_preview(SITE, page_id, body, write, fingerprint), ceiling=DRAFT_CEILING)
+    if write is not True:
+        return result
+    client = Notion(transport).client
+    current = client.request('GET', path)
+    try:
+        blocked = {unquote(field) for field in protected_fields(mapping)}
+        for field, update in properties.items():
+            target = current['properties'][field]
+            if target['type'] not in update or unquote(text(target['id'])) in blocked:
+                raise ValueError('Unexpected or protected property')
+    except BAD_SHAPE:
+        raise HostError('RDS728', 'Draft property is absent, has the wrong type or aliases a protected property.') from None
+    client.request('PATCH', path, body, retry=False)
+
+    def matches(page):
+        observed = page['properties']
+        return all(rich_text(observed[field]['rich_text']) == rich_text(value['rich_text'])
+                   if 'rich_text' in value else observed[field]['select']['name'] == value['select']['name']
+                   for field, value in properties.items())
+
+    return verify_draft(result, lambda: client.request('GET', path), matches)
+
+
 def add_comment(page_id, rich_text_body, transport=None, write=False, *, fingerprint=None):
     try:
         notion_id(page_id)
@@ -251,8 +444,26 @@ def main(argv=None):
     export = commands.add_parser('snapshot')
     export.add_argument('mapping')
     export.add_argument('--out', required=True)
+    for name in ('page-activity', 'fingerprint'):
+        commands.add_parser(name).add_argument('page_id')
+    capture = commands.add_parser('baseline')
+    capture.add_argument('page_id')
+    for option in ('--document', '--revision', '--out'):
+        capture.add_argument(option, required=True)
+    register_arguments(commands.add_parser('check-register'))
     args = parser.parse_args(argv)
     try:
+        if args.command == 'check-register':
+            return register_output(check_register(load_mapping(args.mapping), baselines=args.baselines), args)
+        if args.command in ('page-activity', 'fingerprint', 'baseline'):
+            if args.command == 'baseline':
+                result = dict(baseline(args.page_id, args.document, args.revision, args.out),
+                              ceiling=REGISTER_CEILING)
+            else:
+                read = page_activity if args.command == 'page-activity' else fingerprint
+                result = read(args.page_id)
+            print(json.dumps(result, sort_keys=True))
+            return 0
         mapping = prepare_mapping(load_mapping(args.mapping))
         notion = Notion()
         if args.command == 'check-mapping':

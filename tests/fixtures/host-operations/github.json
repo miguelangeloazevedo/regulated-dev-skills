@@ -1,0 +1,14 @@
+{
+  "repo": {"full_name": "fictional/instruments", "default_branch": "main"},
+  "tree": {"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "truncated": false, "tree": [
+    {"path": "src", "type": "tree", "mode": "040000", "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+    {"path": "src/check.txt", "type": "blob", "mode": "100644", "sha": "cccccccccccccccccccccccccccccccccccccccc", "size": 6}
+  ]},
+  "blob": {"sha": "cccccccccccccccccccccccccccccccccccccccc", "size": 6, "encoding": "base64", "content": "Y2hlY2sK\n"},
+  "issues": [[
+    {"number": 1, "title": "Record a check", "state": "open", "body": "Record every check.", "html_url": "https://github.com/fictional/instruments/issues/1"},
+    {"number": 2, "title": "Change the check", "state": "open", "pull_request": {"url": "https://api.github.com/repos/fictional/instruments/pulls/2"}}
+  ], [
+    {"number": 3, "title": "Label the instrument", "state": "closed", "body": null, "html_url": "https://github.com/fictional/instruments/issues/3"}
+  ]]
+}
