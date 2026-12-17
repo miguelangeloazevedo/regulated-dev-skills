@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="regulated-dev-skills: agent skills for regulated medical device software, traceable by design" width="100%">
+  <img src="assets/banner.svg" alt="regulated-dev-skills: agent skills for regulated medical device software" width="100%">
 </p>
 
 # Skills for regulated medical device software
