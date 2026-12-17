@@ -158,6 +158,27 @@ Document and record controls are distinguished in the [document lifecycle and re
 - **Evidence level**: this repository's own document-control tier, not a regulatory term: 0 files in git, 1 declared host review, 2 declared signatures, 3 a record system you validated. The validator does not verify 1 and 2 against the host. None of them is a Part 11 claim.
 - **Safety class**: the IEC 62304 software safety class, for device software only. Never filled in by default.
 
+## MCP server
+
+The optional [MCP server](spec/mcp.md) exposes the repository tools, skill prompts and specification resources over stdio. It is not registered automatically. Replace `<path>` and `<project>` with absolute paths and opt in:
+
+```sh
+claude mcp add regulated-dev-skills -- uv run --python 3.12 --with-requirements <path>/mcp-server/requirements.txt python <path>/mcp-server/server.py --root <project>
+```
+
+Generic stdio client configuration:
+
+```json
+{
+  "mcpServers": {
+    "regulated-dev-skills": {
+      "command": "uv",
+      "args": ["run", "--python", "3.12", "--with-requirements", "/absolute/path/mcp-server/requirements.txt", "python", "/absolute/path/mcp-server/server.py", "--root", "/absolute/project"]
+    }
+  }
+}
+```
+
 ## How it works
 
 - **Records, linked upward.** Need, system requirement, software requirement, specification, test, result. One markdown file each. Coverage is computed from the links, never typed.
