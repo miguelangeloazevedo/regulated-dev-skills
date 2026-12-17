@@ -8,6 +8,7 @@ Status: draft 0.1, experimental. This is the contract every skill, adapter, vali
 | [docs-page.md](docs-page.md) | The human-facing page every skill carries |
 | [project-block.md](project-block.md) | The block `setup` writes into `AGENTS.md` or `CLAUDE.md` |
 | [records.md](records.md) | Record types, identifiers, links, statuses, claim types, blocked criteria |
+| [reports.md](reports.md) | Structural coverage profiles, graph inputs and CSV exports |
 | [approval.md](approval.md) | Approval by reference plus content binding, roles file, evidence levels 0 to 3, timeouts |
 | [verification.md](verification.md) | Independent verification as a declared property of the verifier |
 | [changes.md](changes.md) | One change, one folder |

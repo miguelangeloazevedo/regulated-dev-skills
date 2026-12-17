@@ -166,7 +166,7 @@ Document and record controls are distinguished in the [document lifecycle and re
 - **Human-signed verification (stricter repository policy).** Models may run tests; at A/B/C, a named human independent of the author/builder must sign every result directly, with competence established by the QMS. Part 11 surrounding-system controls and intended-use validation are mandatory by policy even where not legally mandated. A report cannot substitute; editable declarations are not authenticated signatures. Missing or unestablished controls hold verification acceptance and product release.
 - **Evidence levels 0 to 3.** The project says what its controls prove; the skills never claim more.
 
-Details: [spec/](spec/README.md). In a project, check the records with `python3 tools/rds/validate.py records quality --report`.
+Details: [spec/](spec/README.md). In a project, check the records with `python3 tools/rds/validate.py records quality --report`. From the repository checkout, use `tools/validate.py records` with `--csv` or `--csv-links`, or `tools/rds_graph.py report` for [graph reports and CSV exports](spec/reports.md).
 
 ## Reference
 
