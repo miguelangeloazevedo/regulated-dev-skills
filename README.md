@@ -167,6 +167,7 @@ Document and record controls are distinguished in the [document lifecycle and re
 - **Evidence levels 0 to 3.** The project says what its controls prove; the skills never claim more.
 
 Details: [spec/](spec/README.md). In a project, check the records with `python3 tools/rds/validate.py records quality --report`. From the repository checkout, use `tools/validate.py records` with `--csv` or `--csv-links`, or `tools/rds_graph.py report` for [graph reports and CSV exports](spec/reports.md).
+Use `tools/rds_impact.py analyse` and `write` for [change impact reports and append-only draft notes](spec/change-control.md#change-impact-analysis).
 Add `--scan-tests CODE_DIR` to a graph report, or run `tools/rds_testscan.py scan`, to [review static references in test code](spec/test-code.md) without changing coverage.
 
 ## Reference
