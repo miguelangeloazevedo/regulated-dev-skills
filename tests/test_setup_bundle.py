@@ -64,6 +64,30 @@ class SetupBundleTests(unittest.TestCase):
         self.assertEqual(Path(presets).resolve(), (self.project / "tools/rds/presets").resolve())
         self.assertEqual(preset, "design-control")
 
+    def test_presets_never_fall_back_to_another_folder(self):
+        shutil.rmtree(self.project / "tools/rds/presets")
+        shutil.copytree(ROOT / "presets", self.project / "tools/presets")
+        code = ("import sys; sys.path.insert(0, 'tools/rds'); import rds_hosts; print(rds_hosts.PRESETS); "
+                "rds_hosts.expand_mapping({'extend': 'design-control', 'site': 'https://example.invalid', "
+                "'project': 'DC'}, 'jira')")
+        result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=self.project,
+                                env=self.env)
+        self.assertEqual(Path(result.stdout.split()[0]).resolve(), (self.project / "tools/rds/presets").resolve())
+        self.assertIn("RDS702", result.stderr)
+
+    def test_repository_tools_use_the_repository_presets(self):
+        repository = Path(self.folder.name) / "repository"
+        (repository / "tools/presets/jira").mkdir(parents=True)
+        (repository / "skills/gates/setup/scripts").mkdir(parents=True)
+        shutil.copytree(ROOT / "presets", repository / "presets")
+        for name in ("rds_hosts.py", "rds_yaml.py"):
+            shutil.copy(ROOT / "tools" / name, repository / "tools" / name)
+        code = "import sys; sys.path.insert(0, 'tools'); import rds_hosts; print(rds_hosts.PRESETS)"
+        result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=repository,
+                                env=self.env)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(Path(result.stdout.strip()).resolve(), (repository / "presets").resolve())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1078,21 +1078,37 @@ BUNDLE.update(("rds_%s.py" % name, "tools/rds_%s.py" % name) for name in (
 
 
 def check_bundle(root):
+    """Every file /setup copies must be a byte-identical copy of a declared source (RDS170)."""
     scripts = os.path.join(root, "skills", "gates", "setup", "scripts")
+
+    def files(base):
+        found = set()
+        for folder, dirs, names in os.walk(base):
+            dirs[:] = sorted(d for d in dirs if d != "__pycache__")
+            found.update(os.path.relpath(os.path.join(folder, fn), base).replace(os.sep, "/")
+                         for fn in names if fn != ".DS_Store")
+        return found
+
     pairs = dict(BUNDLE)
-    for top in ("presets",):
-        for base in (os.path.join(root, top), os.path.join(scripts, top)):
-            for folder, _dirs, files in os.walk(base):
-                for fn in files:
-                    rel = os.path.relpath(os.path.join(folder, fn), base).replace(os.sep, "/")
-                    pairs.setdefault(top + "/" + rel, top + "/" + rel)
-    for name, src in sorted(pairs.items()):
-        a, b = os.path.join(root, src), os.path.join(scripts, name)
+    pairs.update(("presets/" + rel, "presets/" + rel) for rel in files(os.path.join(root, "presets")))
+    for name in sorted(files(scripts) | set(pairs)):
         disp = "skills/gates/setup/scripts/" + name
-        if not os.path.exists(a):
+        src = pairs.get(name)
+        a, b = (os.path.join(root, src) if src else None), os.path.join(scripts, name)
+        if src is None or not os.path.isfile(a) or os.path.islink(a):
             err("RDS170", disp, "has no source in this repository; remove it from the bundle")
-        elif not os.path.exists(b) or read(a) != read(b):
-            err("RDS170", disp, "must be identical to its source %s; copy it" % src)
+            continue
+        if os.path.islink(b) or not os.path.isfile(b):
+            err("RDS170", disp, "must be a regular file copied from %s; copy it" % src)
+            continue
+        try:
+            with open(a, "rb") as source, open(b, "rb") as copy:
+                same = source.read() == copy.read()
+        except OSError:
+            err("RDS170", disp, "could not be read for comparison with %s" % src)
+            continue
+        if not same:
+            err("RDS170", disp, "must be identical, byte for byte, to its source %s; copy it" % src)
 
 
 def report(root):

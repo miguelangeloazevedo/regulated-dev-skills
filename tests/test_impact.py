@@ -77,6 +77,48 @@ class Impact(ImpactTestCase):
                  for part in node.get('content', [])]
         self.assertFalse([text for text in texts if text.startswith('{')], texts)
 
+    def test_changed_test_files_are_read_only_on_request(self):
+        shutil.copytree(self.example / 'quality', self.root / 'quality')
+        (self.root / 'test_rate.py').write_text('def test_rate():\n    pass\n', encoding='utf-8')
+        (self.root / 'rate.py').write_text('value = 0\n', encoding='utf-8')
+        self.git('init', '-q')
+        self.git('add', '.')
+        self.git('commit', '-qm', 'Baseline')
+        (self.root / 'test_rate.py').write_text('def test_rate():\n    """SW-1"""\n', encoding='utf-8')
+        # A product file whose helper happens to be named test_* is still read as a whole.
+        (self.root / 'rate.py').write_text('def test_connection():\n    pass\n\n# SW-2\nvalue = 1\n',
+                                           encoding='utf-8')
+        self.git('commit', '-qam', 'Change')
+        plain = self.analyse('--range', 'HEAD~1..HEAD', '--repo-root', self.root, example=self.root)
+        self.assertEqual({row['id'] for row in plain['direct']}, {'SW-2'})
+        self.assertEqual(plain['untraced'], ['test_rate.py'])
+        asked = self.analyse('--range', 'HEAD~1..HEAD', '--repo-root', self.root, '--scan-tests', self.root,
+                             example=self.root)
+        self.assertEqual({row['id'] for row in asked['direct']}, {'SW-1', 'SW-2'})
+        self.assertEqual(asked['untraced'], [])
+
+    def test_product_data_renders_literally_and_independently_of_key_order(self):
+        import rds_impact
+        data = json.loads((ROOT / 'tests/fixtures/snapshots/design-control.json').read_text(encoding='utf-8'))
+        record = data['records'][0]
+        values = {'kind': 'product_data', 'key': '<del>not</del> approved &copy; [label](https://example.invalid) *x*',
+                  'url': 'https://example.invalid/product/7'}
+        reports = []
+        for order in (('kind', 'key', 'url'), ('url', 'key', 'kind')):
+            record['external_refs'] = [{name: values[name] for name in order}]
+            path = self.root / ('-'.join(order) + '.json')
+            path.write_text(json.dumps(data), encoding='utf-8')
+            status, out, err = self.cli('analyse', '--snapshot', path, '--records', record['id'], '--json')
+            self.assertIn(status, (0, 1), err)
+            reports.append(json.loads(out))
+        self.assertTrue(reports[0]['product_data'])
+        notes = [rds_impact.render_note(report) for report in reports]
+        self.assertEqual(notes[0], notes[1])
+        self.assertEqual(reports[0]['fingerprint'], reports[1]['fingerprint'])
+        self.assertNotIn('<del>', notes[0])
+        self.assertIn('\\<del\\>not\\</del\\> approved \\&copy; \\[label\\](https://example.invalid) \\*x\\*',
+                      notes[0])
+
     def test_capped_walk_is_reported_as_unassessable(self):
         report = self.analyse('--records', 'SW-1', '--depth', '1')
         self.assertFalse(report['indirect'])

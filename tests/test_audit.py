@@ -1,4 +1,6 @@
 """Read synthetic trails and exercise evidence handling without network access."""
+import csv
+import io
 import json
 import os
 from pathlib import Path
@@ -199,6 +201,42 @@ class Audit(unittest.TestCase):
         self.assertEqual(broken['findings'][0]['record'], 'events.jsonl')
         self.assertIn('RDS930', {f['code'] for f in broken['findings']})
         self.assertIn('RDS931', {f['code'] for f in audit.verify(later, chain=True)['findings']})
+
+    def test_bundle_metadata_without_a_previous_link_is_a_finding(self):
+        bundle = self.root / 'bundle'
+        audit.capture(audit.collect(self.record_history()), bundle)
+        meta = json.loads((bundle / 'bundle.json').read_text())
+        del meta['previous']
+        data = canonical(meta) + b'\n'
+        (bundle / 'bundle.json').write_bytes(data)
+        manifest = bundle / audit.MANIFEST
+        lines = [audit.sha(data).encode() + b'  bundle.json' if line.endswith(b'  bundle.json') else line
+                 for line in manifest.read_bytes().splitlines()]
+        manifest.write_bytes(b'\n'.join(lines) + b'\n')
+        for chain in (False, True):
+            with self.subTest(chain=chain):
+                result = audit.verify(bundle, chain=chain)
+                self.assertFalse(result['ok'])
+                self.assertEqual([f['code'] for f in result['findings']], ['RDS930'])
+
+    def test_approval_without_a_review_identity_does_not_stop_the_check(self):
+        payloads = json.loads((GH / 'responses.json').read_text())
+        trail = audit.collect({'github_pr': 'example/controls#12'}, runner=github_runner(payloads))
+        approvals = [e for e in trail.events if e['action'] == 'approve']
+        self.assertTrue(approvals)
+        for e in approvals:
+            e['host_id'] = None
+        self.assertIn('findings', audit.check(trail))
+
+    def test_csv_cells_cannot_start_a_formula(self):
+        path = self.root / 'findings.csv'
+        row = {field: '' for field in audit.CSV_FIELDS}
+        row.update(code='RDS900', severity='review', actor='=cmd|x', detail=' =1+1', field='@sum', record='-1')
+        audit.write_csv({'findings': [row]}, path)
+        written = next(csv.DictReader(io.StringIO(path.read_text(encoding='utf-8'))))
+        self.assertEqual((written['actor'], written['detail'], written['field'], written['record']),
+                         ("'=cmd|x", "' =1+1", "'@sum", "'-1"))
+        self.assertEqual(written['code'], 'RDS900')
 
     def test_against_live_detects_changed_values_deleted_events_and_unreachable_commits(self):
         opts = self.record_history()

@@ -241,7 +241,20 @@ def toml_keys(body):
     return keys
 
 
-def git_changes(value, records_dir, repo_root, runner, graph, mapping, gaps):
+def text_references(content, patterns):
+    """Record IDs anywhere in a changed non-test source file, searched as plain text."""
+    source = scanner.Source(content)
+    return {rid for _line, rid, _kind in scanner._matches(source, [('file', 0, source.text)],
+                                                           scanner._patterns(patterns))}
+
+
+def is_test_file(path):
+    # Rust and C/C++ keep tests beside product code and have no test-file naming rule.
+    language = scanner._language(Path(path))
+    return language not in (None, 'rust', 'c') and scanner._default_file(Path(path), language)
+
+
+def git_changes(value, records_dir, repo_root, runner, graph, mapping, gaps, read_tests=False):
     git = lambda *args: change._git(list(args), runner, repo_root)
     base, head = (git('rev-parse', '--verify', '--end-of-options', ref + '^{commit}').strip()
                   for ref in change.range_refs(value))
@@ -272,31 +285,14 @@ def git_changes(value, records_dir, repo_root, runner, graph, mapping, gaps):
             continue
         refs = set(mapped)
         item = dict(path=path, status=status, frontmatter_fields=[], body_sections=[])
+        # Test code is read only on request (--scan-tests); otherwise only --code-map can place it.
+        unread_test = not (is_record or manifest) and is_test_file(path) and not read_tests
         try:
             if status not in ('A', 'D', 'M', 'T'):
                 raise ValueError('unsupported file change')
-            before = blob(base, path) if status != 'A' else ''
-            after = blob(head, path) if status != 'D' else ''
-            if is_record:
-                one, old = record_parts(before, path) if status != 'A' else ({}, {})
-                two, new = record_parts(after, path) if status != 'D' else ({}, {})
-                refs.update(rid for rid in (one.get('id'), two.get('id')) if rid)
-                item.update(frontmatter_fields=changed_keys(one, two), body_sections=changed_keys(old, new))
-            elif manifest:
-                try:
-                    old_names, new_names = dependencies(path, before), dependencies(path, after)
-                    manifests.append((path, new_names - old_names, old_names | new_names, True, mapped))
-                    if Path(path).name.startswith('build.gradle'):
-                        gaps.append(gap('RDS822', path, 'only literal Gradle coordinates compared; review the build script'))
-                except (ValueError, KeyError, TypeError, AttributeError, ET.ParseError):
-                    manifests.append((path, set(), set(), False, mapped))
-                    gaps.append(gap('RDS822', path, 'dependency names could not be compared; review the manifest'))
-            else:
-                for content in (before, after):
-                    try:
-                        refs.update(hit['id'] for hit in scanner.extract_references(path, content, patterns))
-                    except (ValueError, SyntaxError, tokenize.TokenError, RecursionError):
-                        gaps.append(gap('RDS822', path, 'a changed source revision could not be parsed'))
+            if not unread_test:
+                _read_change(blob, base, head, path, status, is_record, manifest, mapped, refs, item,
+                             manifests, gaps, patterns, read_tests)
         except (ValueError, validate.YamlError, change.ChangeReadError):
             gaps.append(gap('RDS822', path, 'a changed file could not be read as a supported record or source file'))
             if manifest:
@@ -306,6 +302,35 @@ def git_changes(value, records_dir, repo_root, runner, graph, mapping, gaps):
         for rid in refs:
             direct[rid].append(item)
     return [base, head], direct, untraced, manifests
+
+
+def _read_change(blob, base, head, path, status, is_record, manifest, mapped, refs, item, manifests, gaps,
+                 patterns, read_tests):
+    before = blob(base, path) if status != 'A' else ''
+    after = blob(head, path) if status != 'D' else ''
+    if is_record:
+        one, old = record_parts(before, path) if status != 'A' else ({}, {})
+        two, new = record_parts(after, path) if status != 'D' else ({}, {})
+        refs.update(rid for rid in (one.get('id'), two.get('id')) if rid)
+        item.update(frontmatter_fields=changed_keys(one, two), body_sections=changed_keys(old, new))
+    elif manifest:
+        try:
+            old_names, new_names = dependencies(path, before), dependencies(path, after)
+            manifests.append((path, new_names - old_names, old_names | new_names, True, mapped))
+            if Path(path).name.startswith('build.gradle'):
+                gaps.append(gap('RDS822', path, 'only literal Gradle coordinates compared; review the build script'))
+        except (ValueError, KeyError, TypeError, AttributeError, ET.ParseError):
+            manifests.append((path, set(), set(), False, mapped))
+            gaps.append(gap('RDS822', path, 'dependency names could not be compared; review the manifest'))
+    elif read_tests and is_test_file(path):
+        for content in (before, after):
+            try:
+                refs.update(hit['id'] for hit in scanner.extract_references(path, content, patterns))
+            except (ValueError, SyntaxError, tokenize.TokenError, RecursionError):
+                gaps.append(gap('RDS822', path, 'a changed source revision could not be parsed'))
+    else:
+        for content in (before, after):
+            refs.update(text_references(content, patterns))
 
 
 def impact_rings(graph, direct, depth, gaps):
@@ -444,7 +469,8 @@ def analyse(args, *, runner=subprocess.run):
                 if item['severity'] == 'error')
     mapping = code_mapping(args.code_map)
     tips, direct, untraced, manifests = (git_changes(args.range, args.records_dir, args.repo_root, runner,
-                                                     graph, mapping, gaps) if args.range else
+                                                     graph, mapping, gaps, read_tests=bool(args.scan_tests))
+                                         if args.range else
                                          ([], defaultdict(list), [], []))
     soup = soup_changes(graph, manifests)
     for row in soup:
@@ -516,7 +542,16 @@ def analyse(args, *, runner=subprocess.run):
 
 
 def _md(value):
-    return re.sub(r'([\\`*_{}\[\]<>|])', r'\\\1', value.replace('\n', r'\n').replace('\r', r'\r'))
+    """Markdown text that renders as the literal value: no emphasis, links, HTML, entities or line breaks."""
+    # Backslash escapes stay readable where a host shows the note as plain text.
+    text = ' '.join(str(value).replace('\r\n', '\n').replace('\r', '\n').split('\n'))
+    return re.sub(r'([\\`*_{}\[\]<>|~&])', r'\\\1', text)
+
+
+def _code(value):
+    """A code span shows its content literally; values containing a backtick fall back to escaped text."""
+    text = ' '.join(str(value).replace('\r\n', '\n').replace('\r', '\n').split('\n'))
+    return _md(text) if '`' in text or not text.strip() else '`' + text + '`'
 
 
 TITLES = {'direct': 'Changed records', 'suspect': 'Suspect links (distance 1)',
@@ -534,7 +569,8 @@ def _cell(value):
     if isinstance(value, bool):
         return 'yes' if value else 'no'
     if isinstance(value, dict):
-        return '; '.join(f'{key.replace("_", " ")}: {_cell(item)}' for key, item in value.items())
+        # Nested host data is rendered in key order so equivalent JSON gives the same note.
+        return '; '.join(f'{str(key).replace("_", " ")}: {_cell(value[key])}' for key in sorted(value, key=str))
     if isinstance(value, (list, tuple)):
         return ', '.join(_cell(item) for item in value) if value else 'none'
     return str(value)
@@ -590,28 +626,24 @@ def note_header(report, previous):
     return result
 
 
-def _md_cell(value):
-    return value.replace('\\', '\\\\').replace('|', '\\|').replace('\r', ' ').replace('\n', ' ')
-
-
 def render_note(report, previous=None):
     lines = ['# Change impact analysis', '']
-    lines.extend(f'- {label}: `{_md(value)}`' for label, value in note_header(report, previous))
+    lines.extend(f'- {label}: {_code(value)}' for label, value in note_header(report, previous))
     lines.extend(['', '| Section | Items |', '| --- | --- |'])
     lines.extend(f'| {TITLES[key]} | {len(rows)} |' for key, rows in note_sections(report))
     lines.append('')
     for number, (_key, title, columns, rows) in enumerate(note_tables(report), 1):
         lines.extend([f'## {number}. {title}', ''])
         if rows:
-            lines.append('| ' + ' | '.join(columns) + ' |')
+            lines.append('| ' + ' | '.join(_md(column) for column in columns) + ' |')
             lines.append('|' + ' --- |' * len(columns))
-            lines.extend('| ' + ' | '.join(_md_cell(cell) for cell in row) + ' |' for row in rows)
+            lines.extend('| ' + ' | '.join(_md(cell) for cell in row) + ' |' for row in rows)
         else:
             lines.append('None listed.')
         lines.append('')
     lines.extend(['## Suspect dispositions', '', '| Item | No impact + reason | Updated + reference | Pending |',
                   '| --- | --- | --- | --- |'])
-    lines.extend(f'| {_md_cell(rid)} | | | |' for rid in sorted({row['id'] for row in report['suspect']}))
+    lines.extend(f'| {_md(rid)} | | | |' for rid in sorted({row['id'] for row in report['suspect']}))
     return '\n'.join([*lines, '', CEILING, ''])
 
 

@@ -622,7 +622,8 @@ def github_checks(events, add, *, complete):
     for e in ordered:
         action, when = e['action'], time_of(e)
         if action == 'approve':
-            active[e['host_id'].removeprefix('review:')] = e
+            if isinstance(e['host_id'], str):
+                active[e['host_id'].removeprefix('review:')] = e
         elif action == 'review_dismissed':
             if active.pop(e['new'], None):
                 last_dismissal = e
@@ -849,7 +850,9 @@ def read_bundle(directory):
     try:
         meta = json.loads(members['bundle.json'])
         if (meta['format'] != FORMAT or not isinstance(meta['sources'], dict) or
-                time_of({'at': meta['read_at']}) is None or not isinstance(meta['report']['findings'], list)):
+                time_of({'at': meta['read_at']}) is None or not isinstance(meta['report']['findings'], list) or
+                not isinstance(meta['roles'], list) or not isinstance(meta['sequence'], list) or
+                not (meta['previous'] is None or isinstance(meta['previous'], dict))):
             raise ValueError('Unsupported bundle format.')
     except (TypeError, ValueError, KeyError):
         raise BundleError('bundle.json', 'Invalid or unsupported bundle metadata.') from None
@@ -990,11 +993,17 @@ def check_bundle(directory, **options):
     return check(trail, **options)
 
 
+def safe_cell(value):
+    # Spreadsheets treat a leading =, +, -, @, tab or line break (after spaces) as a formula.
+    text = '' if value is None else str(value)
+    return "'" + text if text.lstrip(' ').startswith(('=', '+', '-', '@', '\t', '\r', '\n')) else text
+
+
 def write_csv(report, path):
     with Path(path).open('x', newline='', encoding='utf-8') as output:
         writer = csv.DictWriter(output, CSV_FIELDS)
         writer.writeheader()
-        writer.writerows(report['findings'])
+        writer.writerows({key: safe_cell(row.get(key)) for key in CSV_FIELDS} for row in report['findings'])
 
 
 def add_sources(parser):

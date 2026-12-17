@@ -49,6 +49,16 @@ class HostSnapshotsLoadIntoGraph(unittest.TestCase):
         snapshot['events'].append(edited)
         self.assert_loads(snapshot)
 
+    def test_jira_snapshot_with_edited_comment_and_unknown_editor(self):
+        import test_jira_reader as jira_test
+        from rds_jira import Jira, actor, prepare_mapping
+        with patch.dict(os.environ, jira_test.ENV, clear=True):
+            snapshot = Jira(jira_test.Replay()).snapshot(prepare_mapping(jira_test.fixture('mapping')),
+                                                         with_events=True)
+        # The reader's own representation of a comment edit with no updateAuthor.
+        snapshot['events'].append(dict(snapshot['events'][0], kind='comment_edit', field='comment', actor=actor({})))
+        self.assert_loads(snapshot)
+
     def test_notion_snapshot(self):
         import test_notion_reader as notion_test
         case = notion_test.NotionReader()
