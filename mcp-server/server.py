@@ -39,7 +39,7 @@ import rds_notes
 import rds_notion
 import rds_testscan
 import validate
-from rds_register import baseline_path
+from rds_register import baseline_path, register_output
 from rds_yaml import parse, split_frontmatter
 
 CAPTURE_LOCK = Lock()
@@ -286,10 +286,13 @@ def build_server(roots, *, jira_transport=None, notion_transport=None, gh_runner
         validate.check_repo(str(root))
         return validation()
 
-    @tool()
+    @tool(writes=('csv', 'csv_links'))
     def validate_records(records: Path, roles: Path | None = None, project: Path | None = None,
-                         mode: Literal['report', 'release'] = 'report', baseline: str | None = None) -> dict:
-        """Validate standalone records and report structural coverage or release blockers."""
+                         mode: Literal['report', 'release'] = 'report', baseline: str | None = None,
+                         csv: Path | None = None, csv_links: Path | None = None, csv_excel: bool = False) -> dict:
+        """Validate standalone records, with optional record and link CSV exports."""
+        if csv is not None and csv == csv_links:
+            raise invalid()
         if baseline is not None and (mode != 'release' or not baseline or baseline.startswith('-')):
             raise invalid()
         if baseline:
@@ -300,6 +303,13 @@ def build_server(roots, *, jira_transport=None, notion_transport=None, gh_runner
         if mode == 'release':
             validate.RELEASE_MODE = True
             validate.release_gate(recs, coverage, project, directory, baseline)
+        if csv is not None or csv_links is not None:
+            args = SimpleNamespace(dir=directory, csv=csv, csv_links=csv_links, csv_excel=csv_excel)
+            try:
+                rds_graph.validator_exports(recs, stale, coverage, args, validate.errors, validate.warnings)
+            except rds_graph.GraphError as exc:
+                finding = exc.diagnostic
+                validate.err(finding['code'], finding['object'], finding['message'])
         return dict(validation(), coverage=coverage, mode=mode)
 
     @tool()
@@ -326,28 +336,53 @@ def build_server(roots, *, jira_transport=None, notion_transport=None, gh_runner
         """Find static test references to records without running project code."""
         return cli_json(rds_testscan.main, ['scan', '--json', *options(**locals())])
 
-    @tool()
+    @tool(host=True, writes=('csv',))
     def check_change_request(records: Path | None = None, snapshot: Path | None = None,
                              roles: Path | None = None, project: Path | None = None,
                              cr: list[str] | None = None, git_range: str | None = None,
                              repo: Path | None = None, cr_pattern: str = rds_change.DEFAULT_PATTERN,
                              require: Literal['authorised', 'approved'] | None = None,
-                             require_scope: bool = False, allow_uncited_merges: bool = False) -> dict:
-        """Check change-request records cited explicitly or by a local Git range."""
-        if bool(cr) == bool(git_range) or bool(repo) != bool(git_range):
+                             require_scope: bool = False, allow_uncited_merges: bool = False,
+                             pull_request: Annotated[int, Field(strict=True)] | None = None,
+                             github_repository: str | None = None, mapping: Path | None = None,
+                             csv: Path | None = None) -> dict:
+        """Check change requests cited explicitly, by a local Git range or by a GitHub pull request."""
+        if sum(value is not None for value in (records, snapshot, mapping)) != 1:
             raise invalid()
-        if require_scope and not (git_range and records):
+        if sum(value is not None for value in (cr, git_range, pull_request)) != 1 or cr == []:
             raise invalid()
-        if git_range and not git_scope(repo):
+        if (repo is None) != (git_range is None) or (pull_request is None) != (github_repository is None):
             raise invalid()
+        if pull_request is not None and (pull_request < 1 or not rds_change.REPO.fullmatch(github_repository or '')):
+            raise invalid()
+        if require_scope and (git_range is None or records is None):
+            raise invalid()
+        if git_range is not None:
+            rds_change.range_refs(git_range)
+            if repo is None or not git_scope(repo):
+                raise invalid()
         args = SimpleNamespace(records=records, snapshot=snapshot, roles=roles, project=project,
-                               mapping=None, cr_pattern=cr_pattern)
+                               mapping=mapping, cr_pattern=cr_pattern)
         rds_change.validate_options(args)
-        graph = graph_source(records, snapshot, roles, project)
-        commits = (rds_change.git_range(git_range, graph.source.get('path'), runner=git_runner, cwd=repo)
-                   if git_range else ())
-        return rds_change.check_cr(graph, explicit=cr or (), commits=commits, pattern=cr_pattern,
-                                   require=require, require_scope=require_scope, allow_uncited_merges=allow_uncited_merges)
+        graph = (rds_change.load_source(args, jira_transport=jira_transport) if mapping is not None else
+                 graph_source(records, snapshot, roles, project))
+        shared, commits = None, ()
+        if git_range is not None:
+            commits = rds_change.git_range(git_range, graph.source.get('path'), runner=git_runner, cwd=repo)
+        elif pull_request is not None:
+            def run_pull_request(command, **_):
+                return subprocess.CompletedProcess(command, 0, stdout=gh(command))
+
+            cited = rds_change.citations(graph, cr_pattern) if allow_uncited_merges else None
+            shared, commits = rds_change.gh_pr(github_repository, pull_request, runner=run_pull_request,
+                                              is_cited=cited)
+        result = rds_change.check_cr(graph, explicit=cr or (), commits=commits, pr_text=shared, pattern=cr_pattern,
+                                     require=require, require_scope=require_scope, allow_uncited_merges=allow_uncited_merges)
+        if csv is not None:
+            columns = rds_change.CSV_COLUMNS
+            rows = ([finding[column] for column in columns] for finding in result['findings'])
+            rds_graph._write_csv(csv, columns, rows, False)
+        return result
 
     def analyse(records, snapshot, roles, project, changed, cr, depth, code_map, scan_tests, git_range, repo):
         if (records is None) == (snapshot is None) or (git_range and (repo is None or not git_scope(repo))):
@@ -355,15 +390,20 @@ def build_server(roots, *, jira_transport=None, notion_transport=None, gh_runner
         args = SimpleNamespace(range=git_range, records=changed or [], records_dir=records, snapshot=snapshot,
                                roles=roles, project=project, cr=cr, depth=depth, code_map=code_map,
                                scan_tests=scan_tests, repo_root=repo)
-        return rds_impact.analyse(args, runner=git_runner)[0]
+        return rds_impact.analyse(args, runner=git_runner)
 
-    @tool()
+    @tool(writes=('csv',))
     def impact_analyse(records: Path | None = None, snapshot: Path | None = None,
                        roles: Path | None = None, project: Path | None = None, changed: list[str] | None = None,
                        cr: str | None = None, depth: int | None = None, code_map: Path | None = None,
-                       scan_tests: Path | None = None, git_range: str | None = None, repo: Path | None = None) -> dict:
-        """Analyse change impact and return the report, note Markdown and analysis fingerprint."""
-        report = analyse(records, snapshot, roles, project, changed, cr, depth, code_map, scan_tests, git_range, repo)
+                       scan_tests: Path | None = None, git_range: str | None = None, repo: Path | None = None,
+                       csv: Path | None = None, csv_excel: bool = False) -> dict:
+        """Return the impact report, note Markdown and fingerprint, with optional CSV export."""
+        if csv_excel and csv is None:
+            raise ToolError('RDS820: csv_excel requires csv.')
+        report, graph = analyse(records, snapshot, roles, project, changed, cr, depth, code_map, scan_tests, git_range, repo)
+        if csv is not None:
+            rds_impact.write_csv(report, graph, csv, csv_excel)
         return dict(report=report, markdown=rds_impact.render_note(report), fingerprint=report['fingerprint'])
 
     @tool(host=True, mutates=True, destructive=True, idempotent=False)
@@ -376,7 +416,7 @@ def build_server(roots, *, jira_transport=None, notion_transport=None, gh_runner
         kind, obj = rds_notes.parse_target(target)
         if kind == 'file':
             target = f'file:{within(Path(obj))}'
-        report = analyse(records, snapshot, roles, project, changed, cr, depth, code_map, scan_tests, git_range, repo)
+        report, _ = analyse(records, snapshot, roles, project, changed, cr, depth, code_map, scan_tests, git_range, repo)
         transport = jira_transport if kind.startswith('jira') else notion_transport
         args = dict(transport=transport, runner=gh, mapping=mapping)
         preview = rds_notes.write_note(target, report, **args)
@@ -395,31 +435,65 @@ def build_server(roots, *, jira_transport=None, notion_transport=None, gh_runner
                 return dict(preview, deduplicated=True)
         return rds_notes.write_note(target, report, write=True, fingerprint=fingerprint, **args)
 
-    @tool()
+    def audit_sources(values):
+        source = {key: values[key] for key in rds_audit.SOURCE_OPTIONS if values.get(key)}
+        if (('jira_snapshot' in source and 'jira_mapping' in source) or
+                ('branch' in source and 'repo' not in source) or ('roles' in source and 'records' not in source)):
+            raise invalid()
+        return source
+
+    def collect_audit(source):
+        if 'repo' in source and not git_scope(source['repo']):
+            raise invalid()
+        return rds_audit.collect(source, runner=audit_runner, transport=jira_transport)
+
+    @tool(host=True, writes=('csv',))
     def audit_check(repo: Path | None = None, branch: str | None = None, records: Path | None = None,
                     roles: Path | None = None, bundle: Path | None = None, checks: str | None = None,
                     working_hours: str | None = None, tz: str | None = None, declared_date_tolerance: int = 7,
                     reason_window: int = 30, automation_actors: Path | None = None,
-                    cr_pattern: str | None = None, generic_reasons: Path | None = None) -> dict:
-        """Check audit evidence from local Git, standalone records or a captured bundle."""
-        if bool(bundle) == bool(repo or records) or branch and not repo or roles and not records:
-            raise invalid()
-        if repo and not git_scope(repo):
+                    cr_pattern: str | None = None, generic_reasons: Path | None = None,
+                    github_pr: str | None = None, jira_snapshot: Path | None = None,
+                    jira_mapping: Path | None = None, notion_snapshot: Path | None = None,
+                    csv: Path | None = None) -> dict:
+        """Check audit evidence from Git, standalone records, GitHub, Jira, Notion or a captured bundle."""
+        source = audit_sources(locals())
+        if bool(bundle) == bool(source):
             raise invalid()
         settings = dict(checks=checks, working_hours=working_hours, tz=tz,
                         declared_date_tolerance=declared_date_tolerance, reason_window=reason_window,
                         automation_actors=rds_audit.list_file(automation_actors), cr_pattern=cr_pattern,
                         generic_reasons=rds_audit.list_file(generic_reasons) if generic_reasons else None)
-        return (rds_audit.check_bundle(bundle, **settings) if bundle else
-                rds_audit.check(rds_audit.collect(dict(repo=repo, branch=branch, records=records, roles=roles),
-                                                runner=audit_runner), **settings))
+        result = (rds_audit.check_bundle(bundle, **settings) if bundle else
+                  rds_audit.check(collect_audit(source), **settings))
+        if csv is not None:
+            rds_audit.write_csv(result, csv)
+        return result
 
-    @tool()
-    def audit_verify(directory: Path, chain: bool = False) -> dict:
-        """Verify local audit bundle bytes and optionally their sibling chain."""
+    @tool(host=True)
+    def audit_verify(directory: Path, chain: bool = False, against_live: StrictBool = False,
+                     repo: Path | None = None, branch: str | None = None, records: Path | None = None,
+                     roles: Path | None = None, github_pr: str | None = None, jira_snapshot: Path | None = None,
+                     jira_mapping: Path | None = None, notion_snapshot: Path | None = None) -> dict:
+        """Verify audit bundle bytes and optionally verify the chain or compare with a fresh source read."""
+        source = audit_sources(locals())
+        if (chain and against_live) or (source and not against_live):
+            raise invalid()
         if chain:
             within(directory.parent)
-        return rds_audit.verify(directory, chain=chain)
+        result = rds_audit.verify(directory, chain=chain)
+        if not against_live or not result['ok']:
+            return result
+        if not source:
+            _, meta, _ = rds_audit.read_bundle(directory)
+            selectors = meta.get('selectors', {})
+            if not isinstance(selectors, dict) or not all(isinstance(value, str) for value in selectors.values()):
+                raise invalid()
+            source = audit_sources(selectors)
+            # Captured selectors are data, not permission to read additional paths.
+            source = {key: value if key in {'branch', 'github_pr'} else within(Path(value), tree=True)
+                      for key, value in source.items()}
+        return rds_audit.verify(directory, live=collect_audit(source))
 
     @tool()
     def review_event_sequence(path: Path, object_id: str) -> dict:
@@ -500,21 +574,29 @@ def build_server(roots, *, jira_transport=None, notion_transport=None, gh_runner
         return dict(rds_notion.baseline(page_id, document, revision, out, notion_transport),
                     ceiling=rds_notion.REGISTER_CEILING)
 
-    @tool(host=True)
-    def jira_check_register(mapping: Path, baselines: Path | None = None) -> dict:
-        """Check the live Jira document register against optional local baselines."""
-        return rds_jira.check_register(rds_hosts.load_mapping(mapping), jira_transport, baselines=baselines)
+    def register_report(report, csv):
+        if csv is not None:
+            register_output(report, SimpleNamespace(csv=csv, json=True))
+        return report
 
-    @tool(host=True)
-    def notion_check_register(mapping: Path, baselines: Path | None = None) -> dict:
-        """Check the live Notion document register against optional local baselines."""
-        return rds_notion.check_register(rds_hosts.load_mapping(mapping), notion_transport, baselines=baselines)
+    @tool(host=True, writes=('csv',))
+    def jira_check_register(mapping: Path, baselines: Path | None = None, csv: Path | None = None) -> dict:
+        """Check the live Jira document register against optional local baselines and optionally export CSV."""
+        return register_report(rds_jira.check_register(rds_hosts.load_mapping(mapping), jira_transport,
+                                                       baselines=baselines), csv)
 
-    @tool(host=True)
-    def check_document_register(host: Literal['jira', 'notion'], mapping: Path, baselines: Path) -> dict:
-        """Compare a live document register to local baselines using its Jira or Notion mapping."""
+    @tool(host=True, writes=('csv',))
+    def notion_check_register(mapping: Path, baselines: Path | None = None, csv: Path | None = None) -> dict:
+        """Check the live Notion document register against optional local baselines and optionally export CSV."""
+        return register_report(rds_notion.check_register(rds_hosts.load_mapping(mapping), notion_transport,
+                                                         baselines=baselines), csv)
+
+    @tool(host=True, writes=('csv',))
+    def check_document_register(host: Literal['jira', 'notion'], mapping: Path, baselines: Path,
+                                csv: Path | None = None) -> dict:
+        """Compare a live document register to local baselines and optionally export CSV."""
         operation = jira_check_register if host == 'jira' else notion_check_register
-        return operation(mapping, baselines)
+        return operation(mapping, baselines, csv)
 
     @tool(host=True, writes=('out',))
     def github_materialise(repository: str, out: Path, include: list[str] | None = None) -> dict:
