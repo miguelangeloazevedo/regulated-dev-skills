@@ -1,0 +1,22 @@
+{
+  "renamed_link": {"issueLinkTypes":[
+    {"id":"101","name":"Derived requirements","outward":"is derived from","inward":"elaborates into"},
+    {"id":"102","name":"Specification references","outward":"specifies","inward":"is specified by"},
+    {"id":"103","name":"Linked tests","outward":"tests","inward":"is tested by"},
+    {"id":"104","name":"Changes relationship","outward":"changes","inward":"is changed by"}
+  ]},
+  "inverted_text": {"issueLinkTypes":[
+    {"id":"101","name":"Derived requirements","outward":"is derived from","inward":"elaborates into"},
+    {"id":"102","name":"Linked specifications","outward":"is specified by","inward":"specifies"},
+    {"id":"103","name":"Linked tests","outward":"tests","inward":"is tested by"},
+    {"id":"104","name":"Changes relationship","outward":"changes","inward":"is changed by"}
+  ]},
+  "disagree": {"isLast":true,"issues":[
+    {"id":"10003","key":"DC-100003","fields":{"project":{"key":"DC"},"issuetype":{"id":"11","name":"Requirement"},"status":{"id":"2","name":"Approved"},"summary":"Display unknown state explicitly","customfield_10":{"id":"1001","value":"Software"},"issuelinks":[
+      {"id":"502","type":{"id":"101","name":"Derived requirements","outward":"is derived from","inward":"elaborates into"},"outwardIssue":{"id":"10002","key":"DC-100002"}},
+      {"id":"503","type":{"id":"102","name":"Linked specifications","outward":"specifies","inward":"is specified by"},"outwardIssue":{"id":"10004","key":"DC-100004"}}
+    ]}}
+  ]},
+  "truncated": {"isLast":false,"issues":[]},
+  "unmapped": {"id":"10009","key":"DC-100009","fields":{"project":{"key":"DC"},"issuetype":{"id":"17","name":"Unclassified item"},"status":{"id":"1","name":"Draft"},"summary":"Collect spare labels","issuelinks":[]}}
+}

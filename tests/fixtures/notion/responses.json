@@ -1,0 +1,58 @@
+{
+  "mapping": {
+    "extend":"generic", "record_types": {
+      "un":{"data_source_id":"00000000-0000-0000-0000-000000000001","id_property":"Record","title_property":"Name","status_property":"Status","statuses":{"Accepted":"approved"}},
+      "sw":{"database_id":"00000000-0000-0000-0000-000000000002","id_property":"Record","title_property":"Name","status_property":"State","statuses":{"Draft":"draft"},"relations":{"Needs":"derives_from"},"content_fields":["Detail","Owner","Due","Score","Reference"]}
+    }
+  },
+  "first_query":"POST /v1/data_sources/00000000-0000-0000-0000-000000000001/query",
+  "database_request":"GET /v1/databases/00000000-0000-0000-0000-000000000002",
+  "comment_target":"00000000-0000-0000-0000-000000000010",
+  "responses": {
+    "GET /v1/databases/00000000-0000-0000-0000-000000000002": {"object":"database","id":"00000000-0000-0000-0000-000000000002","data_sources":[{"id":"00000000-0000-0000-0000-000000000003","name":"Implementation records"}]},
+    "GET /v1/data_sources/00000000-0000-0000-0000-000000000001": {"object":"data_source","id":"00000000-0000-0000-0000-000000000001","properties":{
+      "Record":{"id":"rec","name":"Record","type":"unique_id","unique_id":{"prefix":"UN"}},
+      "Name":{"id":"title","name":"Name","type":"title","title":{}},
+      "Status":{"id":"stat","name":"Status","type":"status","status":{"options":[{"id":"a","name":"Accepted","color":"green"}],"groups":[]}}
+    }},
+    "GET /v1/data_sources/00000000-0000-0000-0000-000000000003": {"object":"data_source","id":"00000000-0000-0000-0000-000000000003","properties":{
+      "Record":{"id":"rec","name":"Record","type":"rich_text","rich_text":{}},
+      "Name":{"id":"title","name":"Name","type":"title","title":{}},
+      "State":{"id":"stat","name":"State","type":"select","select":{"options":[{"id":"d","name":"Draft","color":"gray"}]}},
+      "Needs":{"id":"rel%3F","name":"Needs","type":"relation","relation":{"database_id":"00000000-0000-0000-0000-000000000009","data_source_id":"00000000-0000-0000-0000-000000000001","type":"single_property","single_property":{}}},
+      "Detail":{"id":"dtl","name":"Detail","type":"rich_text","rich_text":{}},
+      "Owner":{"id":"usr","name":"Owner","type":"people","people":{}},
+      "Due":{"id":"due","name":"Due","type":"date","date":{}},
+      "Score":{"id":"scr","name":"Score","type":"number","number":{"format":"number"}},
+      "Reference":{"id":"ref","name":"Reference","type":"url","url":{}}
+    }},
+    "POST /v1/data_sources/00000000-0000-0000-0000-000000000001/query": {"object":"list","has_more":true,"next_cursor":"opaque / query","request_status":{"type":"complete"},"results":[
+      {"object":"page","id":"00000000-0000-0000-0000-000000000010","url":"https://example.invalid/need","last_edited_time":"2026-01-04T12:00:00.000Z","last_edited_by":{"object":"user","id":"00000000-0000-0000-0000-000000000020"},"properties":{
+        "Record":{"id":"rec","type":"unique_id","unique_id":{"prefix":"UN","number":1}},
+        "Name":{"id":"title","type":"title","title":[{"type":"text","text":{"content":"Notice a state change","link":null},"plain_text":"Notice a state change","href":null}]},
+        "Status":{"id":"stat","type":"status","status":{"id":"a","name":"Accepted","color":"green"}}
+      }}
+    ]},
+    "POST /v1/data_sources/00000000-0000-0000-0000-000000000001/query:opaque / query": {"object":"list","has_more":false,"next_cursor":null,"request_status":{"type":"complete"},"results":[]},
+    "POST /v1/data_sources/00000000-0000-0000-0000-000000000003/query": {"object":"list","has_more":false,"next_cursor":null,"results":[
+      {"object":"page","id":"00000000-0000-0000-0000-000000000011","url":"https://example.invalid/implementation","last_edited_time":"2026-01-05T12:00:00.000Z","last_edited_by":{"object":"user","id":"00000000-0000-0000-0000-000000000021"},"properties":{
+        "Record":{"id":"rec","type":"rich_text","rich_text":[{"type":"text","text":{"content":"SW-1","link":null},"plain_text":"SW-1","href":null}]},
+        "Name":{"id":"title","type":"title","title":[{"type":"text","text":{"content":"Display an alert","link":null},"plain_text":"Display an alert","href":null}]},
+        "State":{"id":"stat","type":"select","select":{"id":"d","name":"Draft","color":"gray"}},
+        "Needs":{"id":"rel%3F","type":"relation","has_more":true,"relation":[{"id":"00000000-0000-0000-0000-000000000030"},{"id":"00000000-0000-0000-0000-000000000031"},{"id":"00000000-0000-0000-0000-000000000032"},{"id":"00000000-0000-0000-0000-000000000033"},{"id":"00000000-0000-0000-0000-000000000034"},{"id":"00000000-0000-0000-0000-000000000035"},{"id":"00000000-0000-0000-0000-000000000036"},{"id":"00000000-0000-0000-0000-000000000037"},{"id":"00000000-0000-0000-0000-000000000038"},{"id":"00000000-0000-0000-0000-000000000039"},{"id":"00000000-0000-0000-0000-000000000040"},{"id":"00000000-0000-0000-0000-000000000041"},{"id":"00000000-0000-0000-0000-000000000042"},{"id":"00000000-0000-0000-0000-000000000043"},{"id":"00000000-0000-0000-0000-000000000044"},{"id":"00000000-0000-0000-0000-000000000045"},{"id":"00000000-0000-0000-0000-000000000046"},{"id":"00000000-0000-0000-0000-000000000047"},{"id":"00000000-0000-0000-0000-000000000048"},{"id":"00000000-0000-0000-0000-000000000049"},{"id":"00000000-0000-0000-0000-000000000050"},{"id":"00000000-0000-0000-0000-000000000051"},{"id":"00000000-0000-0000-0000-000000000052"},{"id":"00000000-0000-0000-0000-000000000053"},{"id":"00000000-0000-0000-0000-000000000054"}]},
+        "Detail":{"id":"dtl","type":"rich_text","rich_text":[]},
+        "Owner":{"id":"usr","type":"people","people":[{"object":"user","id":"00000000-0000-0000-0000-000000000021","name":"Mira Vale","type":"person","person":{"email":"mira@example.invalid"}}]},
+        "Due":{"id":"due","type":"date","date":{"start":"2026-01-10","end":null,"time_zone":null}},
+        "Score":{"id":"scr","type":"number","number":1},
+        "Reference":{"id":"ref","type":"url","url":"https://example.invalid/specification"}
+      }}
+    ]},
+    "GET /v1/pages/00000000-0000-0000-0000-000000000011/properties/rel%3F?page_size=100": {"object":"list","type":"property_item","property_item":{"id":"rel%3F","type":"relation","relation":{},"next_url":null},"has_more":true,"next_cursor":"opaque / relation","results":[
+      {"object":"property_item","id":"rel%3F","type":"relation","relation":{"id":"00000000-0000-0000-0000-000000000030"}}
+    ]},
+    "GET /v1/pages/00000000-0000-0000-0000-000000000011/properties/rel%3F?page_size=100&start_cursor=opaque+%2F+relation": {"object":"list","type":"property_item","property_item":{"id":"rel%3F","type":"relation","relation":{},"next_url":null},"has_more":false,"next_cursor":null,"results":[
+      {"object":"property_item","id":"rel%3F","type":"relation","relation":{"id":"00000000-0000-0000-0000-000000000010"}}
+    ]},
+    "POST /v1/comments": {"object":"comment","id":"00000000-0000-0000-0000-000000000070","parent":{"type":"page_id","page_id":"00000000-0000-0000-0000-000000000010"},"discussion_id":"00000000-0000-0000-0000-000000000071","created_time":"2026-01-05T12:00:00.000Z","last_edited_time":"2026-01-05T12:00:00.000Z","created_by":{"object":"user","id":"00000000-0000-0000-0000-000000000021"},"rich_text":[{"type":"text","text":{"content":"Review needed","link":null},"plain_text":"Review needed","href":null}]}
+  }
+}

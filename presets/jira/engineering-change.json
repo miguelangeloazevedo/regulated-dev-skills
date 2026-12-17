@@ -1,0 +1,36 @@
+{
+  "format": "rds-host-mapping/1",
+  "host": "jira",
+  "preset": "engineering-change",
+  "work_types": {"cr": ["Engineering Change"]},
+  "ignored_work_types": ["Task"],
+  "links": [
+    {"type": "Changes relationship", "outward": "changes", "inward": "is changed by", "as": "affects", "stored_on": "outward"},
+    {"type": "Task relationship", "outward": "Task required by change", "inward": "Change implemented using task(s)", "as": "external", "stored_on": "inward", "external_kind": "implementation_task"},
+    {"type": "Impact assessment relationship", "outward": "Impact assessment required by change", "inward": "Change contains impact assessments", "as": "external", "stored_on": "inward", "external_kind": "impact_assessment"},
+    {"type": "Document Control relationship", "outward": "Document control required by change", "inward": "Change contains document changes", "as": "external", "stored_on": "inward", "external_kind": "document_change"},
+    {"type": "Product relationship", "outward": "Product impacted by change", "inward": "Change impacting product(s)", "as": "external", "stored_on": "inward", "external_kind": "product_data"},
+    {"type": "Change relationship", "outward": "Derived from change", "inward": "Derived changes", "as": "derives_from", "stored_on": "outward"},
+    {"type": "CAPA relationship", "outward": "Product change required by CAPA", "inward": "CAPA caused product change", "as": "external", "stored_on": "outward", "external_kind": "capa"},
+    {"type": "Quality Event Impact", "outward": "impacts", "inward": "is impacted by", "as": "external", "stored_on": "inward", "external_kind": "quality_event"}
+  ],
+  "status_overrides": {"cr": {
+    "draft": ["Change Notice"],
+    "in_review": ["Change Request", "Change Request Overdue"],
+    "rejected": ["Change Request Rejected", "Change Proposal Rejected"],
+    "approved": ["Impact Assessment", "Change Proposal", "Change Proposal Overdue", "Change Order", "Change Order Overdue", "Change Implementation Verification", "Closure", "Closed"],
+    "cancelled": ["Cancel"]
+  }},
+  "content_fields": ["summary", "description"],
+  "change_request": {
+    "work_type": "Engineering Change",
+    "approved": ["Impact Assessment", "Change Proposal", "Change Proposal Overdue", "Change Order", "Change Order Overdue", "Change Implementation Verification", "Closure", "Closed"],
+    "authorised": ["Change Order", "Change Order Overdue", "Change Implementation Verification", "Closure", "Closed"],
+    "approval_steps": [
+      {"name": "request", "from": "Change Request", "to": "Impact Assessment", "approvers_field": "Change request CCB attendees"},
+      {"name": "proposal", "from": "Change Proposal", "to": "Change Order", "approvers_field": "Change proposal CCB attendees"},
+      {"name": "closure", "from": "Closure", "to": "Closed", "approvers_field": "Closure CCB attendees"}
+    ],
+    "scope_links": ["Changes relationship"]
+  }
+}

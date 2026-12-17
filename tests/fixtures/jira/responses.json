@@ -1,0 +1,92 @@
+{
+  "GET field": [200, [
+    {"id":"summary","name":"Summary"}, {"id":"description","name":"Description"},
+    {"id":"customfield_10","name":"Type"}, {"id":"customfield_11","name":"Category"},
+    {"id":"customfield_12","name":"Change request CCB attendees"},
+    {"id":"customfield_13","name":"Change proposal CCB attendees"},
+    {"id":"customfield_14","name":"Closure CCB attendees"}
+  ]],
+  "GET issueLinkType": [200, {"issueLinkTypes":[
+    {"id":"101","name":"Derived requirements","outward":"is derived from","inward":"elaborates into"},
+    {"id":"102","name":"Linked specifications","outward":"specifies","inward":"is specified by"},
+    {"id":"103","name":"Linked tests","outward":"tests","inward":"is tested by"},
+    {"id":"104","name":"Changes relationship","outward":"changes","inward":"is changed by"}
+  ]}],
+  "GET project/DC/statuses": [200, [
+    {"id":"10","name":"User Need","statuses":[{"id":"1","name":"Draft"},{"id":"2","name":"Approved"},{"id":"3","name":"Covered"}]},
+    {"id":"11","name":"Requirement","statuses":[{"id":"1","name":"Draft"},{"id":"2","name":"Approved"},{"id":"3","name":"Covered"}]},
+    {"id":"12","name":"Specification","statuses":[{"id":"4","name":"Done"}]},
+    {"id":"13","name":"Test","statuses":[{"id":"2","name":"Approved"}]},
+    {"id":"14","name":"Test Execution","statuses":[{"id":"4","name":"Done"}]},
+    {"id":"15","name":"Defect","statuses":[{"id":"5","name":"Identification"}]},
+    {"id":"16","name":"Engineering Change","statuses":[{"id":"20","name":"Change Request"},{"id":"21","name":"Impact Assessment"},{"id":"22","name":"Change Proposal"},{"id":"23","name":"Change Order"},{"id":"24","name":"Closure"},{"id":"25","name":"Closed"}]},
+    {"id":"17","name":"Unclassified item","statuses":[{"id":"1","name":"Draft"}]}
+  ]],
+  "POST search/jql": [200, {"isLast":false,"nextPageToken":"next / 2","issues":[
+    {"id":"10001","key":"DC-100001","fields":{"project":{"key":"DC"},"issuetype":{"id":"10","name":"User Need"},"status":{"id":"3","name":"Covered"},"summary":"See the current state","created":"2026-01-01T10:00:00.000+0000","creator":{"accountId":"elin-2","displayName":"Elin Moss"},"updated":"2026-01-03T11:00:00.000+0000","issuelinks":[
+      {"id":"501","type":{"id":"101","name":"Derived requirements","outward":"is derived from","inward":"elaborates into"},"inwardIssue":{"id":"10002","key":"DC-100002"}},
+      {"id":"504","type":{"id":"103","name":"Linked tests","outward":"tests","inward":"is tested by"},"inwardIssue":{"id":"10005","key":"DC-100005"}}
+    ]}},
+    {"id":"10002","key":"DC-100002","fields":{"project":{"key":"DC"},"issuetype":{"id":"11","name":"Requirement"},"status":{"id":"3","name":"Covered"},"summary":"Report state in two seconds","customfield_10":{"id":"1000","value":"System"},"customfield_11":[],"updated":"2026-01-04T09:00:00.000+0000","issuelinks":[
+      {"id":"501","type":{"id":"101","name":"Derived requirements","outward":"is derived from","inward":"elaborates into"},"outwardIssue":{"id":"10001","key":"DC-100001"}},
+      {"id":"502","type":{"id":"101","name":"Derived requirements","outward":"is derived from","inward":"elaborates into"},"inwardIssue":{"id":"10003","key":"DC-100003"}}
+    ]}},
+    {"id":"10004","key":"DC-100004","fields":{"project":{"key":"DC"},"issuetype":{"id":"12","name":"Specification"},"status":{"id":"4","name":"Done"},"summary":"State display and icon","issuelinks":[
+      {"id":"503","type":{"id":"102","name":"Linked specifications","outward":"specifies","inward":"is specified by"},"outwardIssue":{"id":"10003","key":"DC-100003"}},
+      {"id":"505","type":{"id":"103","name":"Linked tests","outward":"tests","inward":"is tested by"},"inwardIssue":{"id":"10005","key":"DC-100005"}}
+    ]}},
+    {"id":"10005","key":"DC-100005","fields":{"project":{"key":"DC"},"issuetype":{"id":"13","name":"Test"},"status":{"id":"2","name":"Approved"},"summary":"Observe the state display","issuelinks":[
+      {"id":"504","type":{"id":"103","name":"Linked tests","outward":"tests","inward":"is tested by"},"outwardIssue":{"id":"10001","key":"DC-100001"}},
+      {"id":"505","type":{"id":"103","name":"Linked tests","outward":"tests","inward":"is tested by"},"outwardIssue":{"id":"10004","key":"DC-100004"}}
+    ]}}
+  ]}],
+  "POST search/jql:next / 2": [200, {"isLast":true,"issues":[
+    {"id":"10003","key":"DC-100003","fields":{"project":{"key":"DC"},"issuetype":{"id":"11","name":"Requirement"},"status":{"id":"2","name":"Approved"},"summary":"Display unknown state explicitly","customfield_10":{"id":"1001","value":"Software"},"customfield_11":[{"id":"1002","value":"Risk Control"}],"issuelinks":[
+      {"id":"502","type":{"id":"101","name":"Derived requirements","outward":"is derived from","inward":"elaborates into"},"outwardIssue":{"id":"10002","key":"DC-100002"}},
+      {"id":"503","type":{"id":"102","name":"Linked specifications","outward":"specifies","inward":"is specified by"},"inwardIssue":{"id":"10004","key":"DC-100004"}},
+      {"id":"506","type":{"id":"104","name":"Changes relationship","outward":"changes","inward":"is changed by"},"inwardIssue":{"id":"10008","key":"DC-100008"}}
+    ]}},
+    {"id":"10006","key":"DC-100006","fields":{"project":{"key":"DC"},"issuetype":{"id":"14","name":"Test Execution"},"status":{"id":"4","name":"Done"},"summary":"Desk run in room four","issuelinks":[]}},
+    {"id":"10007","key":"DC-100007","fields":{"project":{"key":"DC"},"issuetype":{"id":"15","name":"Defect"},"status":{"id":"5","name":"Identification"},"summary":"State label wraps","issuelinks":[]}},
+    {"id":"10008","key":"DC-100008","fields":{"project":{"key":"DC"},"issuetype":{"id":"16","name":"Engineering Change"},"status":{"id":"23","name":"Change Order"},"summary":"Revise state label","customfield_12":[{"accountId":"mira-1","displayName":"Mira Vale"}],"customfield_13":[{"accountId":"elin-2","displayName":"Elin Moss"}],"issuelinks":[
+      {"id":"506","type":{"id":"104","name":"Changes relationship","outward":"changes","inward":"is changed by"},"outwardIssue":{"id":"10003","key":"DC-100003"}}
+    ]}}
+  ]}],
+  "POST changelog/bulkfetch": [200, {"issueChangeLogs":[
+    {"issueId":"10002","changeHistories":[
+      {"id":"600","created":"2026-01-03T10:00:00.000+0100","author":{"accountId":"mira-1","displayName":"Mira Vale"},"items":[{"field":"status","fieldId":"status","from":"1","fromString":"Draft","to":"2","toString":"Approved"}]},
+      {"id":"601","created":"2026-01-03T11:00:00.000+0000","author":{"accountId":"mira-1","displayName":"Mira Vale"},"items":[{"field":"status","fieldId":"status","from":"2","fromString":"Approved","to":"3","toString":"Covered"}]},
+      {"id":"602","created":"2026-01-04T09:00:00.000+0000","author":{"accountId":"elin-2","displayName":"Elin Moss"},"items":[{"field":"summary","fieldId":"summary","fromString":"Report the current state","toString":"Report state in two seconds"}]}
+    ]},
+    {"issueId":"10008","changeHistories":[
+      {"id":"610","created":"2026-01-05T09:00:00.000+0000","author":{"accountId":"mira-1","displayName":"Mira Vale"},"items":[{"field":"status","fromString":"Change Request","toString":"Impact Assessment"}]},
+      {"id":"611","created":"2026-01-06T09:00:00.000+0000","author":{"accountId":"elin-2","displayName":"Elin Moss"},"items":[{"field":"status","fromString":"Impact Assessment","toString":"Change Proposal"}]},
+      {"id":"612","created":"2026-01-07T09:00:00.000+0000","author":{"accountId":"elin-2","displayName":"Elin Moss"},"items":[{"field":"status","fromString":"Change Proposal","toString":"Change Order"}]}
+    ]}
+  ]}],
+  "GET issue/DC-100001/changelog?startAt=0&maxResults=100": [200,{"startAt":0,"isLast":true,"values":[]}],
+  "GET issue/DC-100002/changelog?startAt=0&maxResults=100": [200,{"startAt":0,"isLast":false,"total":3,"values":[
+    {"id":"600","created":"2026-01-03T10:00:00.000+0100","author":{"accountId":"mira-1","displayName":"Mira Vale"},"items":[{"field":"status","fromString":"Draft","toString":"Approved"}]}
+  ]}],
+  "GET issue/DC-100002/changelog?startAt=1&maxResults=100": [200,{"startAt":1,"isLast":true,"total":3,"values":[
+    {"id":"601","created":"2026-01-03T11:00:00.000+0000","author":{"accountId":"mira-1","displayName":"Mira Vale"},"items":[{"field":"status","fromString":"Approved","toString":"Covered"}]},
+    {"id":"602","created":"2026-01-04T09:00:00.000+0000","author":{"accountId":"elin-2","displayName":"Elin Moss"},"items":[{"field":"summary","fieldId":"summary","fromString":"Report the current state","toString":"Report state in two seconds"}]}
+  ]}],
+  "GET issue/DC-100003/changelog?startAt=0&maxResults=100": [200,{"startAt":0,"isLast":true,"values":[]}],
+  "GET issue/DC-100004/changelog?startAt=0&maxResults=100": [200,{"startAt":0,"isLast":true,"values":[]}],
+  "GET issue/DC-100005/changelog?startAt=0&maxResults=100": [200,{"startAt":0,"isLast":true,"values":[]}],
+  "GET issue/DC-100006/changelog?startAt=0&maxResults=100": [200,{"startAt":0,"isLast":true,"values":[]}],
+  "GET issue/DC-100007/changelog?startAt=0&maxResults=100": [200,{"startAt":0,"isLast":true,"values":[]}],
+  "GET issue/DC-100008/changelog?startAt=0&maxResults=100": [200,{"startAt":0,"isLast":true,"values":[]}],
+  "GET issue/DC-100001/comment?startAt=0&maxResults=100": [200,{"startAt":0,"maxResults":100,"total":1,"comments":[
+    {"id":"700","created":"2026-01-03T10:00:00.000+0000","updated":"2026-01-03T10:00:00.000+0000","author":{"accountId":"mira-1","displayName":"Mira Vale"},"body":{"type":"doc","version":1,"content":[{"type":"paragraph","content":[{"type":"text","text":"Ready for review"}]}]}}
+  ]}],
+  "GET issue/DC-100002/comment?startAt=0&maxResults=100": [200,{"startAt":0,"total":0,"comments":[]}],
+  "GET issue/DC-100003/comment?startAt=0&maxResults=100": [200,{"startAt":0,"total":0,"comments":[]}],
+  "GET issue/DC-100004/comment?startAt=0&maxResults=100": [200,{"startAt":0,"total":0,"comments":[]}],
+  "GET issue/DC-100005/comment?startAt=0&maxResults=100": [200,{"startAt":0,"total":0,"comments":[]}],
+  "GET issue/DC-100006/comment?startAt=0&maxResults=100": [200,{"startAt":0,"total":0,"comments":[]}],
+  "GET issue/DC-100007/comment?startAt=0&maxResults=100": [200,{"startAt":0,"total":0,"comments":[]}],
+  "GET issue/DC-100008/comment?startAt=0&maxResults=100": [200,{"startAt":0,"total":0,"comments":[]}],
+  "POST issue/DC-100001/comment": [201,{"id":"701","author":{"accountId":"mira-1","displayName":"Mira Vale"},"body":{"type":"doc","version":1,"content":[]}}]
+}

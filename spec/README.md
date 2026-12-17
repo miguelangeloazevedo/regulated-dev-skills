@@ -13,6 +13,7 @@ Status: draft 0.1, experimental. This is the contract every skill, adapter, vali
 | [verification.md](verification.md) | Independent verification as a declared property of the verifier |
 | [changes.md](changes.md) | One change, one folder |
 | [backends.md](backends.md) | The action contract and what each backend can and cannot give you |
+| [hosts.md](hosts.md) | Read-only Jira and Notion mappings, snapshots and evidence ceilings |
 | [extraction.md](extraction.md) | Stable identity and reconcile rules for the reverse-engineering skills |
 
 Vocabulary, once, so the other files can stay short:

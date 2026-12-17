@@ -1,0 +1,5 @@
+{
+  "format": "rds-host-mapping/1", "host": "jira", "preset": "generic",
+  "projects": [], "work_types": {}, "ignored_work_types": [],
+  "links": [], "statuses": {}, "status_overrides": {}, "content_fields": []
+}
