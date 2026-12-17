@@ -187,9 +187,16 @@ Generic stdio client configuration:
 - **Human-signed verification (stricter repository policy).** Models may run tests; at A/B/C, a named human independent of the author/builder must sign every result directly, with competence established by the QMS. Part 11 surrounding-system controls and intended-use validation are mandatory by policy even where not legally mandated. A report cannot substitute; editable declarations are not authenticated signatures. Missing or unestablished controls hold verification acceptance and product release.
 - **Evidence levels 0 to 3.** The project says what its controls prove; the skills never claim more.
 
-Details: [spec/](spec/README.md). In a project, check the records with `python3 tools/rds/validate.py records quality --report`. From the repository checkout, use `tools/validate.py records` with `--csv` or `--csv-links`, or `tools/rds_graph.py report` for [graph reports and CSV exports](spec/reports.md).
-Use `tools/rds_impact.py analyse` and `write` for [change impact reports and append-only draft notes](spec/change-control.md#change-impact-analysis).
-Add `--scan-tests CODE_DIR` to a graph report, or run `tools/rds_testscan.py scan`, to [review static references in test code](spec/test-code.md) without changing coverage.
+Details: [spec/](spec/README.md). In a project, check the records with `python3 tools/rds/validate.py records quality --report`. `/setup` copies these tools into `tools/rds/`; each prints its options with `-h`.
+
+| Tool | What it does |
+| --- | --- |
+| `validate.py records` | Checks records, links, hashes and roles; `--csv` and `--csv-links` export records and links ([CSV exports](spec/reports.md#csv-exports)). |
+| `rds_graph.py report` | Structural coverage from records or a host snapshot ([reports](spec/reports.md)); `--scan-tests` adds static references found in test code without changing coverage ([test code](spec/test-code.md)). |
+| `rds_jira.py`, `rds_notion.py`, `rds_ghread.py` | Read-only snapshots from Jira (including Design Control for Jira) and Notion, mapping and document register checks, and GitHub repository and issue reads ([hosts](spec/hosts.md)). |
+| `rds_change.py check-cr` | Holds commits or a pull request that cite no approved change request, and changed records outside its scope with `--require-scope` ([change control](spec/change-control.md#change-request-approval-check)). |
+| `rds_audit.py` | Reads the change history in git, GitHub, Jira and Notion, keeps it as chained evidence bundles and writes a form for the reviewer ([audit trail](spec/audit-trail.md)). |
+| `rds_impact.py` | Structural change impact, and append-only draft notes on Jira, Notion, a GitHub pull request or a file after a preview and a matching fingerprint ([impact](spec/change-control.md#change-impact-analysis)). |
 
 ## Reference
 

@@ -1066,10 +1066,33 @@ def check_repo(root):
                 if not os.path.exists(full):
                     err("RDS141", disp, "broken link: %s" % m.group(1))
     cmd_schemas(root, write=False, check=True)
-    for fn, src in (("validate.py", "tools"), ("rds_yaml.py", "tools"), ("RECORDS.md", "spec")):
-        a, b = os.path.join(root, src, fn if fn != "RECORDS.md" else "records.md"), os.path.join(root, "skills", "gates", "setup", "scripts", fn)
-        if not os.path.exists(b) or read(a) != read(b):
-            err("RDS170", "skills/gates/setup/scripts/" + fn, "must be identical to its source in tools/ or spec/; copy it")
+    check_bundle(root)
+
+
+# Files /setup copies into a project's tools/rds/: bundle name -> source in this repository.
+BUNDLE = {"validate.py": "tools/validate.py", "rds_yaml.py": "tools/rds_yaml.py", "RECORDS.md": "spec/records.md",
+          "rds_assurance.py": "tools/rds_assurance.py", "rds_github.py": "tools/rds_github.py",
+          "ASSURANCE.md": "spec/assurance.md"}
+BUNDLE.update(("rds_%s.py" % name, "tools/rds_%s.py" % name) for name in (
+    "graph", "hosts", "jira", "notion", "register", "drafts", "ghread", "testscan", "change", "audit", "impact", "notes"))
+
+
+def check_bundle(root):
+    scripts = os.path.join(root, "skills", "gates", "setup", "scripts")
+    pairs = dict(BUNDLE)
+    for top in ("presets",):
+        for base in (os.path.join(root, top), os.path.join(scripts, top)):
+            for folder, _dirs, files in os.walk(base):
+                for fn in files:
+                    rel = os.path.relpath(os.path.join(folder, fn), base).replace(os.sep, "/")
+                    pairs.setdefault(top + "/" + rel, top + "/" + rel)
+    for name, src in sorted(pairs.items()):
+        a, b = os.path.join(root, src), os.path.join(scripts, name)
+        disp = "skills/gates/setup/scripts/" + name
+        if not os.path.exists(a):
+            err("RDS170", disp, "has no source in this repository; remove it from the bundle")
+        elif not os.path.exists(b) or read(a) != read(b):
+            err("RDS170", disp, "must be identical to its source %s; copy it" % src)
 
 
 def report(root):

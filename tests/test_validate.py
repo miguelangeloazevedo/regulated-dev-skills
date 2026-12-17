@@ -204,6 +204,17 @@ class Negative(unittest.TestCase):
         r = self.run_cmd(["python3", "tools/validate.py", "repo"])
         self.assertIn("RDS170", r.stdout)
 
+    def test_bundle_covers_host_tools_and_presets(self):
+        scripts = self.d + "/r/skills/gates/setup/scripts/"
+        os.remove(scripts + "rds_impact.py")
+        with open(scripts + "presets/jira/design-control.json", "a") as f:
+            f.write("\n")
+        _write(scripts + "presets/jira/extra.json", "{}\n")
+        r = self.run_cmd(["python3", "tools/validate.py", "repo"])
+        for name in ("rds_impact.py", "presets/jira/design-control.json", "presets/jira/extra.json"):
+            self.assertIn("RDS170 skills/gates/setup/scripts/" + name, r.stdout)
+        self.assertIn("has no source in this repository", r.stdout)
+
 
 def make(name, path, fn, code):
     def t(self):

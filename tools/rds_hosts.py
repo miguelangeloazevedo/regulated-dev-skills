@@ -16,7 +16,10 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from rds_yaml import YamlError, parse
 
 VERSION = '0.4.0'
-PRESETS = Path(__file__).resolve().parents[1] / 'presets'
+_HERE = Path(__file__).resolve().parent
+# Next to the script when copied into a project (tools/rds/presets), else the repository's presets/.
+PRESETS = next((path for path in (_HERE / 'presets', _HERE.parent / 'presets') if path.is_dir()),
+               _HERE.parent / 'presets')
 
 
 class HostError(RuntimeError):

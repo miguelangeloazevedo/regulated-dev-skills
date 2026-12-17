@@ -359,7 +359,7 @@ For software used in an ISO 13485 QMS, document validation procedures, validate 
   },
   {
     "path": "skills/gates/setup/SKILL.md",
-    "sha256": "87d418792bb078c957f8d32d5ceef0b7ca7d47dbd37cf8fbc41c9a15dfdeb4d1"
+    "sha256": "181a75a597f56f33ce5745e622c6c58b948eb99d01665fe7a4e4f7a94e89641c"
   }
 ]
 ```

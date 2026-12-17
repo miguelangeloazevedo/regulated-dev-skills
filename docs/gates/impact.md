@@ -16,11 +16,11 @@ Assess both design and safety paths, including distinct situation/harm contexts 
 
 ## Rings
 
-Impact walks the link graph ring by ring: requirements, specifications, tests, documents, baseline. Each ring has a count the validator produced. The **blast radius** is the set of records whose approvals would go stale, plus any permanent item the change touches. For released software, impact also drafts the regulatory question: notified body, new 510(k), or inside a change control plan. A person answers it.
+Impact walks the link graph ring by ring: requirements, specifications, tests, documents, baseline. Each ring has a count the validator or the impact tool produced. The **blast radius** is the set of records whose approvals would go stale, plus any permanent item the change touches. For released software, impact also drafts the regulatory question: notified body, new 510(k), or inside a change control plan. A person answers it.
 
 ## It's working if
 
-- The numbers in the note match `validate.py records --report`.
+- The numbers in the note match `validate.py records --report` or `rds_impact.py analyse`.
 - Effort is a range with written assumptions.
 
 ## Where it fits
