@@ -1,0 +1,9 @@
+{
+  "jira": [
+    {"id":"2", "body":{"type":"doc", "version":1, "content":[]}, "properties":[]},
+    {"id":"3", "body":{"type":"doc", "version":1, "content":[]},
+     "properties":[{"key":"rds.impact", "value":{"fingerprint":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}]}
+  ],
+  "notion": {"id":"00000000-0000-0000-0000-000000000003", "rich_text":[{"plain_text":"rds-impact aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]},
+  "github": {"id":3, "body":"<!-- rds-impact fingerprint=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa -->"}
+}

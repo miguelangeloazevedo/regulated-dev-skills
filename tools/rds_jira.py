@@ -657,15 +657,21 @@ def update_draft_fields(site, key, values, mapping, transport, write=False, fing
                         lambda issue: all(issue['fields'][field] == value for field, value in fields.items()))
 
 
-def add_comment(site, issue_key, adf_body, transport=None, write=False, *, fingerprint=None):
+def add_comment(site, issue_key, adf_body, transport=None, write=False, *, fingerprint=None, properties=None):
     try:
         key = validate_issue_key(issue_key)
         if not re.fullmatch(SITE, site) or adf_body['type'] != 'doc' or adf_body['version'] != 1:
             raise ValueError('Invalid comment target or body')
         array(adf_body['content'])
+        if properties is not None:
+            for prop in array(properties):
+                text(prop['key'])
+                canonical(prop['value'])
     except BAD_SHAPE:
         raise HostError('RDS702', 'Expected a Jira Cloud origin, issue key and ADF document.') from None
     body = {'body': adf_body}
+    if properties is not None:
+        body['properties'] = properties
     result = comment_preview(site, key, body, write, fingerprint)
     if write is True:
         jira = Jira(transport)
