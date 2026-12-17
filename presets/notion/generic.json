@@ -1,3 +1,9 @@
 {
-  "format": "rds-host-mapping/1", "host": "notion", "preset": "generic", "record_types": {}
+  "format": "rds-host-mapping/1", "host": "notion", "preset": "generic", "record_types": {},
+  "document_register": {
+    "data_source_id": null, "approved_statuses": [], "effective_statuses": [],
+    "fields": {"document_id": null, "title": null, "revision": null, "status": null,
+               "owner": null, "approved_by": null, "approved_at": null, "effective_date": null,
+               "approved_fingerprint": null}
+  }
 }

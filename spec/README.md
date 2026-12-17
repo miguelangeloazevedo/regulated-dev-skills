@@ -15,7 +15,7 @@ Status: draft 0.1, experimental. This is the contract every skill, adapter, vali
 | [changes.md](changes.md) | One change, one folder |
 | [change-control.md](change-control.md) | Optional check of recorded change request approval and scope |
 | [backends.md](backends.md) | The action contract and what each backend can and cannot give you |
-| [hosts.md](hosts.md) | Read-only Jira and Notion mappings, snapshots and evidence ceilings |
+| [hosts.md](hosts.md) | Jira, Notion and GitHub reads, document registers, snapshots and gated draft fields |
 | [audit-trail.md](audit-trail.md) | Audit-trail checks, evidence bundles and human review records |
 | [extraction.md](extraction.md) | Stable identity and reconcile rules for the reverse-engineering skills |
 

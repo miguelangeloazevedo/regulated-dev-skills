@@ -1,0 +1,34 @@
+{
+  "page": {
+    "object": "page", "id": "00000000-0000-0000-0000-000000000001", "archived": false, "in_trash": false,
+    "created_time": "2026-06-01T10:00:00Z", "last_edited_time": "2026-07-01T10:00:00Z",
+    "created_by": {"object": "user", "id": "00000000-0000-0000-0000-000000000008"},
+    "last_edited_by": {"object": "user", "id": "00000000-0000-0000-0000-000000000009"}
+  },
+  "first": {"object": "list", "has_more": true, "next_cursor": "opaque+/=", "results": [
+    {"object": "block", "id": "00000000-0000-0000-0000-000000000002", "has_children": true,
+     "type": "toggle", "toggle": {"rich_text": [{"type": "text", "plain_text": "Instructions", "text": {"content": "Instructions"}}]}}
+  ]},
+  "nested": {"object": "list", "has_more": false, "next_cursor": null, "results": [
+    {"object": "block", "id": "00000000-0000-0000-0000-000000000003", "has_children": false,
+     "type": "paragraph", "paragraph": {"rich_text": [{"type": "text", "plain_text": "First", "text": {"content": "First"}}]}}
+  ]},
+  "second": {"object": "list", "has_more": false, "next_cursor": null, "results": [
+    {"object": "block", "id": "00000000-0000-0000-0000-000000000004", "has_children": false,
+     "type": "paragraph", "paragraph": {"rich_text": [{"type": "text", "plain_text": "Second", "text": {"content": "Second"}}]}}
+  ]},
+  "query": {"object": "list", "has_more": false, "next_cursor": null, "results": [
+    {"object": "page", "id": "00000000-0000-0000-0000-000000000001", "last_edited_time": "2026-07-01T10:00:00Z",
+     "properties": {
+       "Document": {"type": "rich_text", "rich_text": [{"plain_text": "SPEC-1"}]},
+       "Name": {"type": "title", "title": [{"plain_text": "Inspection procedure"}]},
+       "Revision": {"type": "number", "number": 1},
+       "State": {"type": "status", "status": {"name": "In effect"}},
+       "Owner": {"type": "people", "people": [{"object": "user", "id": "00000000-0000-0000-0000-000000000008"}]},
+       "Reviewer": {"type": "people", "people": [{"object": "user", "id": "00000000-0000-0000-0000-000000000009"}]},
+       "Approved": {"type": "date", "date": {"start": "2026-06-01", "end": null, "time_zone": null}},
+       "Effective": {"type": "date", "date": {"start": "2026-06-02", "end": null, "time_zone": null}},
+       "Hash": {"type": "rich_text", "rich_text": []}
+     }}
+  ]}
+}

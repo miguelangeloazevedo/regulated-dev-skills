@@ -93,13 +93,15 @@ class Client:
         self.transport = transport if transport is not None else urllib_transport
         self.sleep = sleep
 
-    def request(self, method, path, body=None, *, retry=True):
+    def request(self, method, path, body=None, *, retry=True, allow_empty=False):
         if not path.startswith('/') or path.startswith('//'):
             raise HostError('RDS700', 'Invalid endpoint path.')
         for attempt in range(3):
             try:
                 status, headers, response = self.transport(method, self.base + path, dict(self.headers), body)
                 if 200 <= status < 300:
+                    if allow_empty and status == 204 and response in (None, '', b''):
+                        return {}
                     if isinstance(response, (bytes, str)):
                         response = json.loads(response)
                     if not isinstance(response, (dict, list)):

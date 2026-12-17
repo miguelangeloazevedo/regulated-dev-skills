@@ -11,6 +11,8 @@ from rds_hosts import (BAD_SHAPE, Client, Findings, HostError, array, canonical,
                        cli_error, comment_preview, credential, cursor_pages,
                        expand_mapping, load_mapping, normal_record, offset_pages,
                        print_gaps, revision, snapshot, text, utc, write_snapshot)
+from rds_drafts import CEILING as DRAFT_CEILING, draft_values, verify_draft
+from rds_register import actors, check_rows, register_arguments, register_mapping, register_output, scalar
 from validate import LINKS, TYPES
 
 API = '/rest/api/3'
@@ -598,6 +600,63 @@ class Jira:
                 findings.malformed(key + ' comments')
 
 
+def check_register(mapping, transport=None, *, baselines=None):
+    config = register_mapping(mapping, 'jira')
+    jira = Jira(transport)
+    read, seen, rows = Findings(), set(), []
+    names = sorted(set(config['fields'].values()) | set(config['content_fields']))
+
+    def fetch(token):
+        body = {'jql': config['jql'], 'fields': names, 'maxResults': 100}
+        if token is not None:
+            body['nextPageToken'] = token
+        return jira.client.request('POST', API + '/search/jql', body)
+
+    for item in cursor_pages(fetch, 'issues', jira_cursor, read, 'register search'):
+        obj = 'register search'
+        try:
+            obj = validate_issue_key(item['key'])
+            if obj in seen:
+                raise ValueError('Repeated issue')
+            seen.add(obj)
+            fields = item['fields']
+            row = {'object': obj, 'live_fingerprint': None, 'baseline_fingerprint': None}
+            for key, name in config['fields'].items():
+                value = fields.get(name)
+                row[key] = actors(value, 'accountId') if key in ('owner', 'approved_by') else scalar(plain(value))
+            rows.append(row)
+            row['live_fingerprint'] = revision({name: fields[name] for name in config['content_fields']}, {})
+        except BAD_SHAPE:
+            read.malformed(obj)
+    return check_rows(rows, config, read, baselines, 'issue', jira.site)
+
+
+def update_draft_fields(site, key, values, mapping, transport, write=False, fingerprint=None):
+    try:
+        validate_issue_key(key)
+        if not re.fullmatch(SITE, site):
+            raise ValueError('Invalid Jira site')
+    except BAD_SHAPE:
+        raise HostError('RDS702', 'Expected a Jira Cloud origin and issue key.') from None
+    _, selected = draft_values(mapping, 'jira', values,
+                               lambda field: re.fullmatch(r'customfield_[1-9][0-9]*', field) is not None)
+    fields = {field: {'version': 1, 'type': 'doc', 'content': [
+        {'type': 'paragraph', 'content': [{'type': 'text', 'text': line}] if line else []}
+        for line in value.split('\n')]} for field, value in selected.items()}
+    body = {'fields': fields}
+    result = dict(comment_preview(site, key, body, write, fingerprint), ceiling=DRAFT_CEILING)
+    if write is not True:
+        return result
+    jira = Jira(transport)
+    if jira.site != site:
+        raise HostError('RDS708', 'Write target does not match RDS_JIRA_SITE.')
+    path = API + '/issue/' + key
+    jira.client.request('PUT', path, body, retry=False, allow_empty=True)
+    return verify_draft(result, lambda: jira.client.request('GET', path + '?' +
+                                                          urlencode({'fields': ','.join(sorted(fields))})),
+                        lambda issue: all(issue['fields'][field] == value for field, value in fields.items()))
+
+
 def add_comment(site, issue_key, adf_body, transport=None, write=False, *, fingerprint=None):
     try:
         key = validate_issue_key(issue_key)
@@ -632,8 +691,11 @@ def main(argv=None):
     export.add_argument('mapping')
     export.add_argument('--out', required=True)
     export.add_argument('--with-events', action='store_true')
+    register_arguments(commands.add_parser('check-register'))
     args = parser.parse_args(argv)
     try:
+        if args.command == 'check-register':
+            return register_output(check_register(load_mapping(args.mapping), baselines=args.baselines), args)
         if args.command == 'discover':
             if args.mapping and args.project:
                 raise HostError('RDS702', 'Supply a mapping or --project, not both.')
