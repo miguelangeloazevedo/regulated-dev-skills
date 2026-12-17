@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 - `tools/rds_graph.py report` gives structural coverage from a records folder or a host snapshot, with a standalone and a Design Control profile; `validate.py records` and the graph report export records and links as CSV (`--csv`, `--csv-links`, `--csv-excel` for spreadsheets).
 - Read-only Jira Cloud and Notion readers (`rds_jira.py`, `rds_notion.py`) discover a site, check a mapping and write a snapshot that the graph, change, audit and impact tools read. Presets cover Design Control for Jira, an engineering change workflow and generic projects. Credentials come from environment variables only; Jira and Notion are snapshot sources, not a record backend. The tests replay responses written from the public API documentation, so check a mapping against your site before relying on a preset.
