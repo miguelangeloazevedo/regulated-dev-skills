@@ -282,9 +282,9 @@ class RuleCoverage(unittest.TestCase):
     def test_every_rule_code_is_exercised(self):
         """A new rule code needs a test that makes it fire."""
         codes = set()
-        for name in ("validate.py", "rds_graph.py"):
-            with open(os.path.join(ROOT, "tools", name), encoding="utf-8") as f:
-                codes.update(re.findall(r"RDS\d{3}", f.read()))
+        for tool in ("validate.py", "rds_graph.py", "rds_hosts.py", "rds_jira.py", "rds_notion.py"):
+            with open(os.path.join(ROOT, "tools", tool), encoding="utf-8") as source:
+                codes.update(re.findall(r"RDS\d{3}", source.read()))
         tests_dir = os.path.join(ROOT, "tests")
         tested = set()
         for fn in os.listdir(tests_dir):

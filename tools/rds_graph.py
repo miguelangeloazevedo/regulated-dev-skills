@@ -268,8 +268,10 @@ def _validate_envelope(data, path):
     for key in ("gaps", "records", "events", "unmapped"):
         if not isinstance(data.get(key), list):
             raise GraphError("RDS501", path, f"{key} must be a list")
-    meta = {key: _text for key in ("site", "query", "preset", "mapping_sha256", "read_at", "tool_version")}
-    meta["projects"] = _texts
+    # Optional source metadata may be null; unknown keys are kept for newer readers.
+    meta = {key: (lambda v: v is None or _text(v))
+            for key in ("site", "query", "preset", "mapping_sha256", "read_at", "tool_version")}
+    meta["projects"] = lambda v: v is None or _texts(v)
     if not isinstance(data.get("complete"), bool) or not _object(data.get("source"), {"host": _text}, meta):
         raise GraphError("RDS501", path, "expected a source object and a boolean complete flag")
     if not _objects(data["gaps"], {"code": _text, "detail": _text}):
@@ -290,9 +292,10 @@ def _validate_record(record, path, index):
                     fields=lambda v: isinstance(v, dict), source=lambda v: _text(v) or isinstance(v, dict),
                     external_refs=lambda v: _objects(v, {"kind": _text, "key": _text}, {"url": _text}))
     approval = {key: _text for key in ("by", "on", "via", "status")}
-    host = {key: _text for key in ("key", "work_type", "status", "url", "updated")}
-    optional = {"host_status": _text, "url": _text,
-                "approval": lambda v: _object(v, approval, {"role": _text}),
+    nullable = lambda v: v is None or _text(v)  # noqa: E731
+    host = {key: nullable for key in ("key", "work_type", "status", "url", "updated")}
+    optional = {"host_status": nullable, "url": nullable,
+                "approval": lambda v: v is None or _object(v, approval, {"role": nullable}),
                 "host": lambda v: _object(v, {}, host)}
     if not _object(record, required, optional) or record["type"] not in TYPES:
         raise GraphError("RDS502", obj, "invalid normalised record fields or type")

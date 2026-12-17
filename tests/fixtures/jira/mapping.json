@@ -1,0 +1,26 @@
+{
+  "format": "rds-host-mapping/1", "host": "jira", "projects": ["DC"],
+  "work_types": {"un": ["Stakeholder Need", "User Need"], "requirement": ["Requirement"], "spec": ["Specification"], "tc": ["Test"], "tr": ["Test Execution"], "prb": ["Defect"], "cr": ["Engineering Change"]},
+  "requirement_level": {"field": "Type", "map": {"System": "sys", "Software": "sw"}, "default": "req"},
+  "roles": {"risk_control": {"field": "Category", "contains": "Risk Control"}},
+  "links": [
+    {"type": "Derived requirements", "outward": "is derived from", "inward": "elaborates into", "as": "derives_from", "stored_on": "outward"},
+    {"type": "Linked specifications", "outward": "specifies", "inward": "is specified by", "as": "specifies", "stored_on": "outward"},
+    {"type": "Linked tests", "outward": "tests", "inward": "is tested by", "as": "test_target", "stored_on": "outward"},
+    {"type": "Changes relationship", "outward": "changes", "inward": "is changed by", "as": "affects", "stored_on": "outward"}
+  ],
+  "status_overrides": {
+    "un": {"approved": ["Approved", "Covered"]}, "requirement": {"approved": ["Approved", "Covered"]},
+    "spec": {"approved": ["Done"]}, "tc": {"approved": ["Approved"]}
+  },
+  "content_fields": ["summary", "description", "Type", "Category"],
+  "change_request": {
+    "work_type": "Engineering Change", "approved": ["Impact Assessment", "Change Proposal", "Change Order", "Closure", "Closed"], "authorised": ["Change Order", "Closure", "Closed"],
+    "approval_steps": [
+      {"name": "request", "from": "Change Request", "to": "Impact Assessment", "approvers_field": "Change request CCB attendees"},
+      {"name": "proposal", "from": "Change Proposal", "to": "Change Order", "approvers_field": "Change proposal CCB attendees"},
+      {"name": "closure", "from": "Closure", "to": "Closed", "approvers_field": "Closure CCB attendees"}
+    ],
+    "scope_links": ["Changes relationship"]
+  }
+}

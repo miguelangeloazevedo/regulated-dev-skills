@@ -1,0 +1,5 @@
+# Synthetic Jira responses
+
+The shapes follow the public Jira Cloud platform REST API v3 reference: [Issue search](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-search/), [Issues and changelogs](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/), [Issue link types](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-link-types/), [Issue links](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-links/), [Issue fields](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-fields/), [Projects and work-type statuses](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-projects/), and [Issue comments](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-comments/).
+
+The site, project contents, people and ids are fictional. Responses use only the fields needed by the tests. The variants include renamed or inverted link text, disagreeing endpoints and an incomplete search.

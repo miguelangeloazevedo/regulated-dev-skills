@@ -1,0 +1,5 @@
+# Synthetic Notion responses
+
+The shapes follow the public API reference: [Page object](https://developers.notion.com/reference/page), [Page property values](https://developers.notion.com/reference/page-property-values), [Data source object](https://developers.notion.com/reference/data-source), [Database object](https://developers.notion.com/reference/database), [Retrieve a data source](https://developers.notion.com/reference/retrieve-a-data-source), [Query a data source](https://developers.notion.com/reference/query-a-data-source), [Retrieve a page property item](https://developers.notion.com/reference/retrieve-a-page-property), [Comment object](https://developers.notion.com/reference/comment-object), [Create a comment](https://developers.notion.com/reference/create-a-comment), [Pagination](https://developers.notion.com/reference/intro#pagination), and [Request limits](https://developers.notion.com/reference/request-limits).
+
+All pages, properties, people and ids are fictional. The fixtures omit response fields not needed by the reader. A relation with more than 25 targets is represented by its truncated inline property and two pages of property items.

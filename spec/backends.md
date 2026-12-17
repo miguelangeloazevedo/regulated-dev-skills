@@ -25,11 +25,11 @@ An adapter states, for each action, whether it is supported, and what it cannot 
 | `qity` | Jira projects with [Qity](https://www.qity.be)'s Design Control for Jira and Document Control for Jira, with other apps mapped only where installed | The applicable app/host decision, copied by reference and checked per record/gate | Not established by app presence; per-record capability must be verified, with level 2 requiring verified identity and revision-bound signing |
 | `notion` | Notion pages and relations | None enforced | 0 |
 
-**Implemented in this version: `standalone` only.** `jira`, `qity` and `notion` are a documented contract: the record shapes and approval sources an adapter must provide. No adapter ships yet, so `setup` refuses them until one exists.
+**Implemented in this version: `standalone` only for authoring.** The [Jira Cloud and Notion readers](hosts.md) ship for read-only discovery, mapping checks and snapshots as applicable, with presets for Design Control for Jira and engineering change. No host authoring actions ship. `setup` still refuses `jira`, `qity` and `notion` as authoring backends.
 
-Level 3 declares a record system's intended-use validation (audit trail, electronic signature); `record_system_validated` is a reference, not proof. No shipped backend authenticates the surrounding system. A/B/C policy requires direct independent-human result signatures, QMS-established competence and established Part 11 controls/intended-use validation at every evidence level. Verification acceptance and product release remain held; a level-3 declaration or GitHub preflight cannot unlock `RDS425`. External-system integration is not represented as shipped.
+Level 3 declares a record system's intended-use validation (audit trail, electronic signature); `record_system_validated` is a reference, not proof. No shipped backend authenticates the surrounding system. A/B/C policy requires direct independent-human result signatures, QMS-established competence and established Part 11 controls/intended-use validation at every evidence level. Verification acceptance and product release remain held; a level-3 declaration or GitHub preflight cannot unlock `RDS425`.
 
-The `qity` adapter remains conceptual: it would map actions to installed apps, not supply a second risk-management method. No adapter implementation or measured tenant configuration is provided here.
+The `qity` authoring adapter remains conceptual: it would map actions to installed apps, not supply a second risk-management method. No measured tenant configuration is provided here.
 
 ## Document Control mapping
 
@@ -39,7 +39,7 @@ Standalone stores identities and git revisions but has no independent document-c
 
 ## Design Control mapping
 
-A future Design Control for Jira mapping must distinguish stakeholder needs, system and detailed requirement roles, design outputs, Test definitions, Test Executions and controlled evidence. Multiple requirement tiers may share one host issue type and use a configured discriminator; a Test's identically labelled field may mean something different. Resolve semantic role, field context, relationship kind and stored direction, not only the issue type or display label. Preserve valid many-to-many derivation.
+The read-only Design Control for Jira preset distinguishes stakeholder needs, system and detailed requirement roles, design outputs, Test definitions, Test Execution identities and links to controlled evidence. Requirement tiers may share a host work type and use a configured discriminator; a Test's identically labelled field may mean something different. The reader resolves field labels, semantic roles, relationship types and their stored direction, preserves many-to-many derivation and reports drift without repairing it. See [Host readers](hosts.md) for the mapping and its evidence ceiling.
 
 Standalone `SPEC.specifies` targets `SW`, not a system requirement directly. A host system-to-specification relation or non-software engineering requirement can therefore need controlled supporting references or an explicitly unsupported conversion. Do not fabricate intermediate software requirements, duplicate controls or synthetic test runs to make records fit. An attached report, Test definition or Done execution status is not automatically a passing, baseline-applicable result.
 
