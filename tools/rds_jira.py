@@ -137,7 +137,10 @@ def jira_cursor(page, *, bulk=False):
 
 
 def actor(user):
-    return {'id': user.get('accountId'), 'name': user.get('displayName')}
+    result = {'id': user.get('accountId'), 'name': user.get('displayName')}
+    if user.get('accountType') in ('app', 'atlassian', 'customer'):
+        result['type'] = user['accountType']
+    return result
 
 
 class Jira:
@@ -419,9 +422,13 @@ class Jira:
             if with_events:
                 events.extend(ev)
                 events.extend(self._extra_events(key, fields, findings))
+                record['host']['audit_status_groups'] = groups = status_groups(mapping, kind)
+                if kind == 'cr' and cr:
+                    groups['approved'] = cr['approved']
         return snapshot(mapping, 'jira', self.site, findings, records.values(), events=events,
                         unmapped=unmapped, projects=mapping['projects'], query=mapping['jql'],
-                        approval_evidence_level=1, link_history_complete=None, test_execution_outcomes=False)
+                        approval_evidence_level=1, link_history_complete=None, test_execution_outcomes=False,
+                        with_events=with_events, audit_content_ids=sorted(content_ids) if with_events else [])
 
     def _link_records(self, mapping, issues, records, resolved, findings):
         observed, invalid = defaultdict(list), set()
@@ -512,9 +519,10 @@ class Jira:
                     field = item.get('fieldId') or label
                     kind = ('status' if label == 'status' else 'link' if label.lower() in
                             ('link', 'issuelinks', 'issue links') or field == 'issuelinks' else 'field')
-                    events.append(dict(record=key, at=at, actor=user, kind=kind, field=field,
-                                       host_id=hid, **{'from': item.get('fromString', item.get('from')),
-                                                      'to': item.get('toString', item.get('to'))}))
+                    events.append(dict(record=key, at=at, original_at=history['created'], actor=user,
+                                       kind=kind, field=field, host_id=hid,
+                                       **{'from': item.get('fromString', item.get('from')),
+                                          'to': item.get('toString', item.get('to'))}))
             except BAD_SHAPE:
                 findings.malformed(key + ' changelog')
                 valid = False
@@ -572,19 +580,20 @@ class Jira:
     def _extra_events(self, key, fields, findings):
         if fields.get('created'):
             try:
-                yield dict(record=key, at=utc(fields['created']), actor=actor(fields.get('creator') or {}),
-                           kind='create', field=None, host_id=key, **{'from': None, 'to': None})
+                yield dict(record=key, at=utc(fields['created']), original_at=fields['created'],
+                           actor=actor(fields.get('creator') or {}), kind='create', field=None,
+                           host_id=key, **{'from': None, 'to': None})
             except BAD_SHAPE:
                 findings.malformed(key + ' creation')
         for comment in self.comments(key, findings):
             try:
                 value = dict(record=key, at=utc(text(comment['created'])), actor=actor(comment['author']),
-                             kind='comment', field='comment', host_id=text(comment['id']),
+                             original_at=comment['created'], kind='comment', field='comment', host_id=text(comment['id']),
                              **{'from': None, 'to': comment['body']})
                 yield value
                 if comment.get('updated') and utc(comment['updated']) != value['at']:
-                    yield dict(value, at=utc(comment['updated']), actor=actor(comment.get('updateAuthor') or {}),
-                               **{'from': None})
+                    yield dict(value, kind='comment_edit', at=utc(comment['updated']), original_at=comment['updated'],
+                               actor=actor(comment.get('updateAuthor') or {}))
             except BAD_SHAPE:
                 findings.malformed(key + ' comments')
 

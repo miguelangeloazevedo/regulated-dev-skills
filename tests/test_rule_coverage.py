@@ -288,7 +288,8 @@ class RuleCoverage(unittest.TestCase):
                      "rds_jira.py",
                      "rds_notion.py",
                      "rds_change.py",
-                     "rds_testscan.py"):
+                     "rds_testscan.py",
+                     "rds_audit.py"):
             with open(os.path.join(ROOT, "tools", tool), encoding="utf-8") as source:
                 codes.update(re.findall(r"RDS\d{3}", source.read()))
         tests_dir = os.path.join(ROOT, "tests")
