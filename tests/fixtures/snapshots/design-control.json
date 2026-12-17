@@ -1,0 +1,18 @@
+{
+  "format": "rds-snapshot/1",
+  "source": {"host": "example", "site": "https://example.invalid", "projects": ["DEMO"], "query": "DEMO", "preset": "design-control", "mapping_sha256": "fixture", "read_at": "2026-01-01T00:00:00Z", "tool_version": "0.4.0"},
+  "complete": true,
+  "gaps": [],
+  "records": [
+    {"id":"DEMO-N","type":"un","title":"Local reminder","status":"approved","links":{"evidence":["fixture-doc-one"]},"external_refs":[],"revision":"n","stale":false,"roles":[],"fields":{},"source":"example"},
+    {"id":"DEMO-NT","type":"un","title":"Visible reminder","status":"draft","links":{},"external_refs":[],"revision":"nt","stale":false,"roles":[],"fields":{},"source":"example"},
+    {"id":"DEMO-R","type":"req","title":"Display a reminder","status":"draft","links":{"derives_from":["DEMO-N","DEMO-NT"]},"external_refs":[],"revision":"r","stale":false,"roles":[],"fields":{},"source":"example"},
+    {"id":"DEMO-R2","type":"sw","title":"Draw the reminder","status":"approved","host_status":"Covered","links":{"derives_from":["DEMO-R","DEMO-R2"]},"external_refs":[{"kind":"clause","key":"Section 4"}],"revision":"r2","stale":true,"roles":[],"fields":{},"source":"example"},
+    {"id":"DEMO-S","type":"spec","title":"Reminder banner","status":"draft","links":{"specifies":["DEMO-R"],"evidence":["fixture-doc-two"]},"external_refs":[],"revision":"s","stale":false,"roles":[],"fields":{},"source":"example"},
+    {"id":"DEMO-S2","type":"spec","title":"Optional chime","status":"draft","links":{"specifies":["DEMO-ABSENT"]},"external_refs":[],"revision":"s2","stale":false,"roles":[],"fields":{},"source":"example"},
+    {"id":"DEMO-T","type":"tc","title":"Read the banner","status":"draft","links":{"validates":["DEMO-NT"],"verifies":["DEMO-R"]},"external_refs":[],"revision":"t","stale":false,"roles":[],"fields":{},"source":"example"},
+    {"id":"DEMO-T2","type":"tc","title":"Orphaned test","status":"draft","links":{},"external_refs":[],"revision":"t2","stale":false,"roles":[],"fields":{},"source":"example"}
+  ],
+  "events": [],
+  "unmapped": []
+}

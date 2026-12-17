@@ -1095,6 +1095,9 @@ def main(argv=None):
     p.add_argument("--report", action="store_true")
     p.add_argument("--release", action="store_true")
     p.add_argument("--baseline", help="with --release: the revision every test result must name")
+    p.add_argument("--csv", metavar="FILE", help="export records to FILE, or '-' for stdout (needs rds_graph.py)")
+    p.add_argument("--csv-links", metavar="FILE", help="export stored links to FILE, or '-' for stdout (needs rds_graph.py)")
+    p.add_argument("--csv-excel", action="store_true", help="with --csv or --csv-links: UTF-8 BOM and CRLF line endings")
     p = sub.add_parser("project")
     p.add_argument("file")
     p = sub.add_parser("hash")
@@ -1114,14 +1117,35 @@ def main(argv=None):
         check_repo(root)
         return report(root)
     if cmd == "records":
+        exporting = a.csv is not None or a.csv_links is not None
+        if exporting:
+            try:
+                import rds_graph
+            except ImportError:
+                ap.error("--csv and --csv-links need rds_graph.py in the same folder as validate.py")
+            rds_graph.check_csv_arguments(ap, a)
+        csv_stdout = "-" in (a.csv, a.csv_links)
         recs, children, stale = check_records(os.path.abspath(a.dir), a.roles, a.project, os.path.abspath(a.dir))
         cov = coverage_report(recs, children, stale)
+        if a.report and csv_stdout:
+            print(json.dumps(cov, indent=2, sort_keys=True), file=sys.stderr)
+            a.report = False
         if a.report:
             print(json.dumps(cov, indent=2, sort_keys=True))
         if a.release:
             global RELEASE_MODE
             RELEASE_MODE = True
             release_gate(recs, cov, a.project, a.dir, a.baseline)
+        if exporting:
+            from contextlib import redirect_stdout
+            try:
+                rds_graph.validator_exports(recs, stale, cov, a, errors, warnings)
+            except rds_graph.GraphError as exc:
+                finding = exc.diagnostic
+                err(finding["code"], finding["object"], finding["message"])
+            if csv_stdout:
+                with redirect_stdout(sys.stderr):
+                    return report(a.dir)
         return report(a.dir)
     if cmd == "project":
         check_project(a.file)
