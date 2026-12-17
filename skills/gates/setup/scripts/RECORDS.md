@@ -83,6 +83,7 @@ Links are stored in one direction only, upward, as a field naming the target ids
 | `implements` | `SW`, `SPEC` | `RC` |
 | `relates_to` | `FIND`, `PRB`, `REV` | any |
 | `addresses` | `CR` | `PRB`, `FIND` |
+| `affects` | `CR` | any controlled record in scope |
 | `releases` | `REL` | `BL` |
 | `supersedes` | any | same type |
 

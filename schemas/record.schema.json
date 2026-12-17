@@ -7,6 +7,12 @@
       },
       "type": "array"
     },
+    "affects": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
     "anchor": {
       "type": "string"
     },
