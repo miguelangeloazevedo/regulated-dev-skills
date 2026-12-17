@@ -482,6 +482,9 @@ def _print_report(report, json_output, stream):
         print("{severity} {code} {object}: {message}".format(**item), file=stream)
     for limit in report["limitations"]:
         print(limit, file=stream)
+    if "test_code" in report:
+        from rds_testscan import print_summary
+        print_summary(report["test_code"], stream, short=True)
 
 
 def main(argv=None):
@@ -496,7 +499,12 @@ def main(argv=None):
     report_parser.add_argument("--profile", choices=("standalone", "design-control"), default="standalone")
     report_parser.add_argument("--json", action="store_true")
     add_csv_arguments(report_parser)
+    report_parser.add_argument("--scan-tests", metavar="CODE_DIR")
+    report_parser.add_argument("--scan-include", action="append", default=[])
+    report_parser.add_argument("--scan-exclude", action="append", default=[])
     args = parser.parse_args(argv)
+    if args.scan_tests is None and (args.scan_include or args.scan_exclude):
+        report_parser.error("--scan-include and --scan-exclude require --scan-tests")
     if args.snapshot and (args.roles is not None or args.project is not None):
         report_parser.error("--roles and --project are only available with --records")
     check_csv_arguments(report_parser, args)
@@ -511,12 +519,16 @@ def main(argv=None):
         input_error = exc.diagnostic
     else:
         report = graph.report(args.profile)
+        if args.scan_tests is not None:
+            from rds_testscan import scan
+            report["test_code"] = scan(args.scan_tests, graph, include=args.scan_include, exclude=args.scan_exclude)
         try:
             _exports(graph, args, args.profile)
         except GraphError as exc:
             report["diagnostics"].append(exc.diagnostic)
         _print_report(report, args.json, stream)
-        return int(any(d["severity"] == "error" for d in report["diagnostics"]))
+        return int(any(d["severity"] == "error" for d in report["diagnostics"])
+                   or not report.get("test_code", {}).get("complete", True))
     report = {"profile": args.profile, "coverage_scope": "structural_only", "coverage": None,
               "source": {"kind": "snapshot" if args.snapshot is not None else "records",
                          "path": args.snapshot if args.snapshot is not None else args.records},
