@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The README opens with a new header and explains how records kept in Jira, including Design Control for Jira, or in Notion are read through snapshots for the coverage, change request, audit-trail and impact checks.
+
 ## 0.4.0
 
 - `tools/rds_graph.py report` gives structural coverage from a records folder or a host snapshot, with a standalone and a Design Control profile; `validate.py records` and the graph report export records and links as CSV (`--csv`, `--csv-links`, `--csv-excel` for spreadsheets).

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="AI Medical Software: skills for regulated medical device software" width="100%">
+  <img src="assets/banner.svg" alt="regulated-dev-skills: agent skills for regulated medical device software, traceable by design" width="100%">
 </p>
 
 # Skills for regulated medical device software
@@ -7,6 +7,8 @@
 Agent skills for building medical device software and SaMD, traceable by design, and for the software around it that is not a device.
 
 Software in a medical device is built under design controls, risk management, a defined software lifecycle and human accountability for every decision that matters. These skills let an AI coding agent work inside that discipline: it drafts the records, keeps them linked from user need to test result, and is instructed to stop wherever a person has to decide.
+
+Records live as markdown files in git. Teams that keep their design control records in Jira, including Design Control for Jira, or in Notion can take a snapshot of them and run the same coverage report on it. The tools also check that commits cite an approved change request, review the audit trail of git, GitHub, Jira and Notion, and work out what a change affects before you make it, with an optional note on the Jira issue, Notion page or pull request after a preview. An optional MCP server offers these tools, the skills and the specifications to MCP clients over stdio.
 
 Scope: EU and US rules. They support your design control work. They do not make you compliant, they are not a QMS, and nothing here is legal or regulatory advice.
 
@@ -16,6 +18,7 @@ Scope: EU and US rules. They support your design control work. They do not make 
 | Drafting needs, requirements, specifications, risk and verification records with the agent, linked and hash-approved | In vitro diagnostics (IVDR is out of scope in this version) |
 | Retrofitting records onto existing code, including the IEC 62304 legacy software route | Clinical evaluation, which a person leads; the skills only point to it |
 | Software that is not itself a device: components supplied to device makers, QMS tools, health and wellness software. `intake` records that, and the skills run at the depth your plan chooses | Deciding a class for you: nothing is classified by default |
+| Records kept in Jira, including Design Control for Jira, or in Notion: coverage, audit-trail and impact checks on a snapshot, and the change request check on Jira | Keeping and approving records in Jira or Notion: the tools read them through snapshots and are not a record backend there |
 
 > [!IMPORTANT]
 > **Regulatory review remains pending.** A non-prerelease package version does not complete human review of individual skills or validate your intended use. Check regulatory statements against their cited sources before relying on them.
@@ -145,7 +148,7 @@ Each regulated skill carries local technique guides, a working worksheet and a f
 | `configuration-management` | [Change permission, baseline manifests, rebuild and recovery](skills/regulated/configuration-management/references/baseline-and-change-control.md) |
 | `package` | [Evidence indexing, completeness and export reconciliation](skills/regulated/package/references/evidence-package.md) |
 
-The [lifecycle-method map](spec/techniques.md) shows when to start, when to repeat and which skill consumes the evidence. A linked test is not an executed result, and implementation verification is not automatically proof of control effectiveness. The [backend contract](spec/backends.md) explains design-control, quality-event and safety-risk mappings and their representation/approval limits; **only standalone is implemented**, not a Jira adapter.
+The [lifecycle-method map](spec/techniques.md) shows when to start, when to repeat and which skill consumes the evidence. A linked test is not an executed result, and implementation verification is not automatically proof of control effectiveness. The [backend contract](spec/backends.md) explains design-control, quality-event and safety-risk mappings and their representation/approval limits; **only standalone is implemented as a record backend**. Jira and Notion are read through [snapshots](spec/hosts.md) for reports and checks.
 
 For defects and field reports, `problem-resolution` carries a [quality-event handoff guide](skills/lifecycle/problem-resolution/references/quality-event-handoff.md) and a [fictional example](skills/lifecycle/problem-resolution/references/worked-example.md). Interim protection does not wait for reproduction; a verified software fix does not close a complaint or establish CAPA effectiveness. Risk evaluations retain their policy/criteria revision, and calculated acceptability remains separate from a person's decision.
 
@@ -154,9 +157,29 @@ Document and record controls are distinguished in the [document lifecycle and re
 ### Words used here
 
 - **Typed skill**: one only a person starts, by typing `/name`. Claude Code and Codex keep it out of the agent's automatic choices; other agents may not enforce that, so each typed skill also states it must not run unprompted.
-- **Backend**: where records live. This version implements `standalone` (markdown files in git); the others are a documented contract without an adapter yet.
+- **Backend**: where records live and are approved. This version implements `standalone` (markdown files in git); the others are a documented contract without an adapter yet.
+- **Snapshot**: a read-only copy of records taken from Jira or Notion with `rds_jira.py` or `rds_notion.py`. The graph, change, audit and impact tools read it; it does not make Jira or Notion a backend.
 - **Evidence level**: this repository's own document-control tier, not a regulatory term: 0 files in git, 1 declared host review, 2 declared signatures, 3 a record system you validated. The validator does not verify 1 and 2 against the host. None of them is a Part 11 claim.
 - **Safety class**: the IEC 62304 software safety class, for device software only. Never filled in by default.
+
+## How it works
+
+- **Records, linked upward.** Need, system requirement, software requirement, specification, test, result. One markdown file each. Coverage is computed from the links, never typed.
+- **Approval bound to content.** An approval names a person, a role and the revision hash of what they saw. Edit a word and the approval goes stale on its own.
+- **Agents draft, people decide.** Approve and release are typed commands. Residual-risk acceptance is a person's call.
+- **Human-signed verification (stricter repository policy).** Models may run tests; at A/B/C, a named human independent of the author/builder must sign every result directly, with competence established by the QMS. Part 11 surrounding-system controls and intended-use validation are mandatory by policy even where not legally mandated. A report cannot substitute; editable declarations are not authenticated signatures. Missing or unestablished controls hold verification acceptance and product release.
+- **Evidence levels 0 to 3.** The project says what its controls prove; the skills never claim more.
+
+Details: [spec/](spec/README.md). In a project, check the records with `python3 tools/rds/validate.py records quality --report`. `/setup` copies these tools into `tools/rds/`; each prints its options with `-h`.
+
+| Tool | What it does |
+| --- | --- |
+| `validate.py records` | Checks records, links, hashes and roles; `--csv` and `--csv-links` export records and links ([CSV exports](spec/reports.md#csv-exports)). |
+| `rds_graph.py report` | Structural coverage from records or a host snapshot ([reports](spec/reports.md)); `--scan-tests` adds static references found in test code without changing coverage ([test code](spec/test-code.md)). |
+| `rds_jira.py`, `rds_notion.py`, `rds_ghread.py` | Read-only snapshots from Jira (including Design Control for Jira) and Notion, mapping and document register checks, and GitHub repository and issue reads ([hosts](spec/hosts.md)). The Jira and Notion tests replay responses written from the public API documentation; check a mapping against your site before relying on it ([what the tests cover](spec/hosts.md#what-the-tests-cover)). |
+| `rds_change.py check-cr` | Holds commits or a pull request that cite no approved change request, and changed records outside its scope with `--require-scope` ([change control](spec/change-control.md#change-request-approval-check)). |
+| `rds_audit.py` | Reads the change history in git, GitHub, Jira and Notion, keeps it as chained evidence bundles and writes a form for the reviewer ([audit trail](spec/audit-trail.md)). |
+| `rds_impact.py` | Structural change impact, and append-only draft notes on Jira, Notion, a GitHub pull request or a file after a preview and a matching fingerprint ([impact](spec/change-control.md#change-impact-analysis)). |
 
 ## MCP server
 
@@ -178,25 +201,6 @@ Generic stdio client configuration:
   }
 }
 ```
-
-## How it works
-
-- **Records, linked upward.** Need, system requirement, software requirement, specification, test, result. One markdown file each. Coverage is computed from the links, never typed.
-- **Approval bound to content.** An approval names a person, a role and the revision hash of what they saw. Edit a word and the approval goes stale on its own.
-- **Agents draft, people decide.** Approve and release are typed commands. Residual-risk acceptance is a person's call.
-- **Human-signed verification (stricter repository policy).** Models may run tests; at A/B/C, a named human independent of the author/builder must sign every result directly, with competence established by the QMS. Part 11 surrounding-system controls and intended-use validation are mandatory by policy even where not legally mandated. A report cannot substitute; editable declarations are not authenticated signatures. Missing or unestablished controls hold verification acceptance and product release.
-- **Evidence levels 0 to 3.** The project says what its controls prove; the skills never claim more.
-
-Details: [spec/](spec/README.md). In a project, check the records with `python3 tools/rds/validate.py records quality --report`. `/setup` copies these tools into `tools/rds/`; each prints its options with `-h`.
-
-| Tool | What it does |
-| --- | --- |
-| `validate.py records` | Checks records, links, hashes and roles; `--csv` and `--csv-links` export records and links ([CSV exports](spec/reports.md#csv-exports)). |
-| `rds_graph.py report` | Structural coverage from records or a host snapshot ([reports](spec/reports.md)); `--scan-tests` adds static references found in test code without changing coverage ([test code](spec/test-code.md)). |
-| `rds_jira.py`, `rds_notion.py`, `rds_ghread.py` | Read-only snapshots from Jira (including Design Control for Jira) and Notion, mapping and document register checks, and GitHub repository and issue reads ([hosts](spec/hosts.md)). The Jira and Notion tests replay responses written from the public API documentation; check a mapping against your site before relying on it ([what the tests cover](spec/hosts.md#what-the-tests-cover)). |
-| `rds_change.py check-cr` | Holds commits or a pull request that cite no approved change request, and changed records outside its scope with `--require-scope` ([change control](spec/change-control.md#change-request-approval-check)). |
-| `rds_audit.py` | Reads the change history in git, GitHub, Jira and Notion, keeps it as chained evidence bundles and writes a form for the reviewer ([audit trail](spec/audit-trail.md)). |
-| `rds_impact.py` | Structural change impact, and append-only draft notes on Jira, Notion, a GitHub pull request or a file after a preview and a matching fingerprint ([impact](spec/change-control.md#change-impact-analysis)). |
 
 ## Reference
 
@@ -253,7 +257,7 @@ Reverse-engineer candidate records from a codebase that has none, then assess th
 
 Current tagged version: **[v0.4.0](https://github.com/miguelangeloazevedo/regulated-dev-skills/tree/v0.4.0)**. Install the pinned tag above.
 
-Every skill remains `status: draft` until a named person reviews it. The test suite (`tests/`) runs in CI with the three examples and executes the first-change walkthrough's commands, checking its expected stale-approval warnings and release blockers. These checks establish structure and documented command behaviour, not regulatory correctness or product verification.
+Every skill remains `status: draft` until a named person reviews it. The test suite (`tests/`) runs in CI with the three examples and executes the first-change walkthrough's commands, checking its expected stale-approval warnings and release blockers; a separate CI job tests the MCP server. These checks establish structure and documented command behaviour, not regulatory correctness or product verification.
 
 `--report` prints the trace and coverage as a JSON object, followed by the diagnostics and the summary lines; take the object for import into another system. Regulatory content cites standards, law and official guidance by article or clause, never reproduces standard text, and carries an `as_of` date; checking a citation needs no private service. Changes: [CHANGELOG.md](CHANGELOG.md).
 
