@@ -54,6 +54,7 @@ LINKS = {
     "implements": {"sw": ["rc"], "spec": ["rc"]},
     "relates_to": {"find": ["*"], "prb": ["*"], "rev": ["*"]},
     "addresses": {"cr": ["prb", "find"]},
+    "affects": {"cr": ["*"]},
     "releases": {"rel": ["bl"]},
     "supersedes": {t: ["same"] for t in TYPES},
 }
