@@ -38,6 +38,17 @@ class HostSnapshotsLoadIntoGraph(unittest.TestCase):
         reports = self.assert_loads(snapshot)
         self.assertIsNotNone(reports['design-control']['coverage'])
 
+    def test_jira_snapshot_with_edited_comment_and_app_actor(self):
+        import test_jira_reader as jira_test
+        from rds_jira import Jira, prepare_mapping
+        with patch.dict(os.environ, jira_test.ENV, clear=True):
+            snapshot = Jira(jira_test.Replay()).snapshot(prepare_mapping(jira_test.fixture('mapping')),
+                                                         with_events=True)
+        edited = dict(snapshot['events'][0], kind='comment_edit', field='comment')
+        edited['actor'] = dict(edited['actor'], type='app')
+        snapshot['events'].append(edited)
+        self.assert_loads(snapshot)
+
     def test_notion_snapshot(self):
         import test_notion_reader as notion_test
         case = notion_test.NotionReader()

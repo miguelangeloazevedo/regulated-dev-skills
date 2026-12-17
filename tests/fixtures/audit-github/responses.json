@@ -1,0 +1,12 @@
+{
+  "pulls/12": {"number":12,"created_at":"2026-01-03T08:00:00Z","merged_at":"2026-01-03T12:00:00Z","merged":true,"user":{"login":"mira","type":"User"},"merged_by":{"login":"leo","type":"User"},"head":{"sha":"bbbb"},"base":{"ref":"main"}},
+  "issues/12/timeline": [
+    {"id":9,"event":"head_ref_force_pushed","created_at":"2026-01-03T10:00:00Z","actor":{"login":"mira","type":"User"},"before_commit":{"sha":"aaaa"},"after_commit":{"sha":"bbbb"}},
+    {"id":10,"event":"base_ref_changed","created_at":"2026-01-03T10:15:00Z","actor":{"login":"mira","type":"User"},"previous_ref":"draft","current_ref":"main"},
+    {"id":11,"event":"review_dismissed","created_at":"2026-01-03T11:00:00Z","actor":{"login":"mira","type":"User"},"dismissed_review":{"review_id":5,"state":"approved","dismissal_message":"Revision changed"}},
+    {"id":12,"event":"future_event","created_at":"2026-01-03T11:30:00Z","actor":{"login":"mira","type":"User"}},
+    {"id":13,"event":"merged","created_at":"2026-01-03T12:00:00Z","actor":{"login":"leo","type":"User"}}
+  ],
+  "pulls/12/reviews": [{"id":5,"state":"DISMISSED","user":{"login":"leo","type":"User"},"submitted_at":"2026-01-03T09:00:00Z","commit_id":"aaaa"}],
+  "pulls/12/commits": [{"sha":"bbbb","author":{"login":"mira","type":"User"},"commit":{"author":{"name":"Mira","date":"2026-01-03T09:30:00Z"},"message":"Update specification"}}]
+}

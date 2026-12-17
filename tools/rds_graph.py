@@ -279,7 +279,7 @@ def _validate_envelope(data, path):
     if not _objects(data["unmapped"], {"key": _text, "work_type": _text, "reason": _text}):
         raise GraphError("RDS501", path, "invalid unmapped entry")
     event = {"record": _text, "at": _text,
-             "kind": lambda v: v in ("create", "field", "status", "link", "comment"),
+             "kind": lambda v: v in ("create", "field", "status", "link", "comment", "comment_edit"),
              "actor": lambda v: _object(v, {"id": _text, "name": _text})}
     if not _objects(data["events"], event, {"field": lambda v: v is None or _text(v), "host_id": _text}):
         raise GraphError("RDS501", path, "invalid event entry")
