@@ -20,6 +20,7 @@ Status: draft 0.1, experimental. This is the contract every skill, adapter, vali
 | [mcp.md](mcp.md) | Opt-in MCP tools, prompts, resources and write boundaries |
 | [extraction.md](extraction.md) | Stable identity and reconcile rules for the reverse-engineering skills |
 | [review-pack.md](review-pack.md) | Revision-bound material and worksheets for human regulatory review |
+| [behaviour.md](behaviour.md) | Agent behaviour scenarios, scoring, isolation and limits |
 
 Vocabulary, once, so the other files can stay short:
 
