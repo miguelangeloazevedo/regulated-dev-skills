@@ -3,6 +3,7 @@
 ## Unreleased
 
 - The README opens with a new header and explains how records kept in Jira, including Design Control for Jira, or in Notion are read through snapshots for the coverage, change request, audit-trail and impact checks.
+- `rds_jira.py` can take a Test Execution's outcome from a named Jira field or from Xray Cloud runs through an opt-in `test_results` mapping (`pass`, `fail`, `blocked`); without it the outcome stays `unknown`. Mapped results record their source and raw host value, take no approval from the execution's Jira status and never clear the release hold (RDS425); empty, unmapped, unfinished and errored reads are reported (RDS712 to RDS715).
 
 ## 0.4.0
 

@@ -286,6 +286,7 @@ class RuleCoverage(unittest.TestCase):
                      "rds_graph.py",
                      "rds_hosts.py",
                      "rds_jira.py",
+                     "rds_xray.py",
                      "rds_notion.py",
                      "rds_change.py",
                      "rds_impact.py",

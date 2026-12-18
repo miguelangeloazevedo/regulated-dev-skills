@@ -30,11 +30,29 @@ Mappings are JSON or the restricted YAML subset (use JSON for lists of maps). `e
 }
 ```
 
-- [Design Control for Jira](../presets/jira/design-control.json) maps needs, requirements, specifications, tests, executions and defects. `Type` distinguishes system and software requirements; unmapped levels remain `req`. `Category` identifies a risk control without inventing a second record. Both inward and outward link texts are checked. `stored_on` selects the local source end around which to normalise the relationship. When both ends are in the snapshot, both must agree or the edge is excluded. External references are scoped pointers, not verified evidence; their endpoints are not fetched. A Covered label and a specification Done status are host-defined metrics, not computed structural coverage, passing tests or proof of execution. A Test Execution has outcome `unknown`.
+- [Design Control for Jira](../presets/jira/design-control.json) maps needs, requirements, specifications, tests, executions and defects. `Type` distinguishes system and software requirements; unmapped levels remain `req`. `Category` identifies a risk control without inventing a second record. Both inward and outward link texts are checked. `stored_on` selects the local source end around which to normalise the relationship. When both ends are in the snapshot, both must agree or the edge is excluded. External references are scoped pointers, not verified evidence; their endpoints are not fetched. A Covered label and a specification Done status are host-defined metrics, not computed structural coverage, passing tests or proof of execution. Without a `test_results` mapping, a Test Execution has outcome `unknown`.
 - [Engineering change](../presets/jira/engineering-change.json) maps change requests and their `affects` scope. Request approval requires compatible status and a recorded request transition. Implementation authorisation also requires compatible status and a recorded proposal transition. The three configured attendees fields are optional; if present, the observed actor is compared with the users visible in the current field, not a historical approver list. A missing field is a warning. Implementation tasks are not controlled records in this preset; their links remain external references from the change request.
 - [Generic Jira](../presets/jira/generic.json) has no work-type defaults. Supply aliases, `statuses` (normalised state to host labels), `status_overrides` (per mapped work type), `content_fields` and `links` as applicable. A link rule names the `type`, `outward` and `inward` text plus the normalised kind `as` and the `stored_on` end.
 
 Jira approval evidence has a ceiling of level 1: a recorded status transition, Jira's account attribution and time. Signatures, authority, independent review and binding to the precise approved revision are not verified. Content or observed link changes after approval mark that record stale. Link-change coverage in the changelog depends on the site and is not established by the reader. No observed change does not establish that no change took place. `--with-events` includes observed creation, changelog and comment events; omitting it still reads the changelog for approval and staleness. The Jira search API is eventually consistent; the snapshot is not a transactionally consistent view of the host.
+
+### Test execution outcomes
+
+Add `test_results` to a Jira mapping to opt in. The outcome map accepts exactly `pass`, `fail` and `blocked` and must have at least one entry. Host values match exactly.
+
+```json
+{"source": "field", "field": "Result", "map": {"Passed": "pass", "Failed": "fail"}}
+```
+
+This `test_results` value reads a named Jira field on each Test Execution. `check-mapping` resolves the field against the site's fields. The reader uses the plain value of a select, text or option field.
+
+```json
+{"source": "xray-cloud", "map": {"PASSED": "pass", "FAILED": "fail"}}
+```
+
+This value reads Xray Cloud runs by Jira execution issue id. Set `XRAY_CLIENT_ID` and `XRAY_CLIENT_SECRET` in the environment. `XRAY_BASE_URL` defaults to `https://xray.cloud.getxray.app`; set `XRAY_GRAPHQL_URL` to override the default endpoint at `{base}/api/v2/graphql`. `check-mapping` authenticates and runs a read query. Each run has an `<execution key>:<test key>` identity, links to its test, and carries the execution's Jira status, URL and stored links. A confirmed execution with no runs keeps its Jira record and `unknown` outcome. Failed reads leave gaps and do not stand in for an empty execution.
+
+The snapshot's `source.test_results` identifies `jira-field` or `xray-cloud`. Result records carry `outcome_source` and the raw `host_outcome`. Results are declarations by the host, not human-signed verification or approval. With `test_results` set, the reader takes no approval from a Test Execution's Jira status. Results never clear the standalone release hold (`RDS425`).
 
 ## Notion
 
@@ -109,6 +127,17 @@ The issues command follows all pages for one label and excludes pull requests. T
 An export contains `snapshot.json` and `MANIFEST.sha256`. The JSON uses sorted keys, compact UTF-8 encoding and a final newline. The manifest hashes those exact bytes in `sha256sum` format. A checksum detects differences from the captured bytes; it does not authenticate the host, people or file. The revision is a SHA-256 digest of mapped content and sorted normalised relationships, not the standalone Markdown revision hash.
 
 `rds-snapshot/1` contains `format`, `source`, `complete`, `gaps`, `records`, `events` and `unmapped`. The source includes the host, scope, preset, resolved mapping digest, read time, tool version and evidence ceilings. Completeness is relative to the mapping, credentials and APIs, not a claim that inaccessible records or events do not exist. Truncation, failed reads and unusable mappings set `complete: false`; usable partial data is still exported. Diagnostics use `RDS7xx` codes; an optional attendees field warning does not mark a snapshot incomplete. The commands return 0 for a complete read, 1 for gaps preventing completeness and 2 for an invocation or snapshot-write error.
+
+Jira test result findings:
+
+| Code | Meaning |
+| --- | --- |
+| `RDS712` | The Jira result field is empty; outcome is `unknown`. |
+| `RDS713` | The host result value has no entry in the outcome map; outcome is `unknown`. |
+| `RDS714` | The Xray run status is not final; outcome is `unknown`. |
+| `RDS715` | Xray GraphQL reports errors; the affected response is not used. |
+
+Missing Xray credentials use `RDS709`, failed authentication and HTTP reads use `RDS700`, and malformed response data uses `RDS701`.
 
 Snapshots can contain regulated record content, personal data such as names and account ids, and private links. Store them under the adopting organisation's access and retention rules. Do not commit tenant snapshots to this public repository.
 

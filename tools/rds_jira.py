@@ -13,7 +13,8 @@ from rds_hosts import (BAD_SHAPE, Client, Findings, HostError, array, canonical,
                        print_gaps, revision, snapshot, text, utc, write_snapshot)
 from rds_drafts import CEILING as DRAFT_CEILING, draft_values, verify_draft
 from rds_register import actors, check_rows, register_arguments, register_mapping, register_output, scalar
-from validate import LINKS, TYPES
+from rds_xray import Xray
+from validate import LINKS, OUTCOMES, TYPES
 
 API = '/rest/api/3'
 PROJECT = r'[A-Z][A-Z0-9_]*'
@@ -54,6 +55,8 @@ def prepare_mapping(mapping, *, discover=False):
                 raise ValueError('Invalid work type alias')
         strings(mapping.get('ignored_work_types', []))
         strings(mapping.get('content_fields', []))
+        if 'test_results' in mapping:
+            check_test_results(mapping['test_results'])
         level = mapping.get('requirement_level')
         if level:
             text(level['field'])
@@ -109,6 +112,37 @@ def prepare_mapping(mapping, *, discover=False):
         raise HostError('RDS702', 'Invalid Jira mapping; check projects, aliases, fields, links and statuses.') from None
 
 
+def check_test_results(rule):
+    try:
+        source = rule['source']
+        keys = {'source', 'map'}
+        if source == 'field':
+            keys.add('field')
+            if not text(rule['field']).strip():
+                raise ValueError('Empty field name')
+        elif source != 'xray-cloud':
+            raise ValueError('Invalid test results source')
+        if set(rule) != keys or not rule['map']:
+            raise ValueError('Invalid test results mapping')
+        for host, outcome in rule['map'].items():
+            if not text(host).strip() or outcome not in OUTCOMES:
+                raise ValueError('Invalid test outcome')
+    except BAD_SHAPE:
+        raise HostError('RDS702', 'Invalid Jira test_results mapping; check source, field and outcome map.') from None
+
+
+def set_outcome(record, source, value, outcomes, findings, *, final=True):
+    outcome = outcomes.get(value) if isinstance(value, str) else None
+    if not final:
+        findings.add('RDS714', record['id'], 'Xray run status is not final.')
+        outcome = None
+    elif source == 'jira-field' and (not value or isinstance(value, str) and not value.strip()):
+        findings.add('RDS712', record['id'], 'Jira result field is empty.')
+    elif outcome is None:
+        findings.add('RDS713', record['id'], 'Host test outcome is not mapped.')
+    record['fields'].update(outcome=outcome or 'unknown', outcome_source=source, host_outcome=value)
+
+
 def validate_issue_key(value):
     if not isinstance(value, str) or not re.fullmatch(ISSUE, value):
         raise ValueError('Invalid Jira key')
@@ -146,7 +180,8 @@ def actor(user):
 
 
 class Jira:
-    def __init__(self, transport=None):
+    def __init__(self, transport=None, *, xray_transport=None):
+        self.xray_transport = transport if xray_transport is None else xray_transport
         self.site = credential('RDS_JIRA_SITE')
         if not re.fullmatch(SITE, self.site):
             raise HostError('RDS709', 'RDS_JIRA_SITE')
@@ -231,6 +266,9 @@ class Jira:
                     links[matches[0]['id']] = rule
         if config['fields'] is not None:
             required = set(mapping.get('content_fields', []))
+            results = mapping.get('test_results', {})
+            if results.get('source') == 'field':
+                required.add(results['field'])
             if mapping.get('requirement_level'):
                 required.add(mapping['requirement_level']['field'])
             required.update(rule['field'] for rule in mapping.get('roles', {}).values())
@@ -263,6 +301,13 @@ class Jira:
                     raise ValueError('Unmapped type or project')
             except BAD_SHAPE:
                 findings.add('RDS707', key, 'Issue has an unmapped work type or is outside configured projects.')
+        if mapping.get('test_results', {}).get('source') == 'xray-cloud':
+            try:
+                Xray(self.xray_transport).check()
+            except HostError as error:
+                findings.failed('Xray mapping check', error)
+            except BAD_SHAPE:
+                findings.malformed('Xray mapping check')
         return resolved, findings.gaps
 
     def search(self, mapping, resolved, findings):
@@ -343,6 +388,8 @@ class Jira:
         findings = Findings()
         resolved = self._resolve(mapping, findings)
         issues, records, unmapped, events = {}, {}, [], []
+        results = mapping.get('test_results', {})
+        result_source = results.get('source')
         issue_ids = set()
         for item in self.search(mapping, resolved, findings):
             key, work_type = 'search', None
@@ -379,6 +426,9 @@ class Jira:
                         record['roles'].append(role)
                 if kind == 'tr':
                     record['fields']['outcome'] = 'unknown'
+                    if result_source == 'field' and results['field'] in resolved['fields']:
+                        value = plain(fields.get(resolved['fields'][results['field']]))
+                        set_outcome(record, 'jira-field', value, results['map'], findings)
                 if work_type == 'Specification' and mapping.get('preset') == 'design-control' and host_status == 'Done':
                     record['fields']['host_verified'] = True
                 records[key] = record
@@ -405,7 +455,7 @@ class Jira:
             trusted_history = valid and key not in incomplete
             if kind == 'cr' and cr:
                 self._cr_approval(record, ev if trusted_history else [], fields, resolved, cr)
-            elif trusted_history and record['host_status'] in approved:
+            elif trusted_history and record['host_status'] in approved and not (kind == 'tr' and result_source == 'field'):
                 # Do not silently rebind an approval within a run of approved statuses.
                 latest = self._current_approval(ev, record['host_status'], approved)
                 if latest:
@@ -427,10 +477,62 @@ class Jira:
                 record['host']['audit_status_groups'] = groups = status_groups(mapping, kind)
                 if kind == 'cr' and cr:
                     groups['approved'] = cr['approved']
+                if kind == 'tr' and result_source == 'field':
+                    groups.pop('approved', None)
+        source = {}
+        if result_source == 'xray-cloud':
+            records, events = self._xray_records(results['map'], issues, records, events, content_labels, findings)
+            source['test_results'] = 'xray-cloud'
+        elif result_source == 'field':
+            source['test_results'] = 'jira-field'
         return snapshot(mapping, 'jira', self.site, findings, records.values(), events=events,
                         unmapped=unmapped, projects=mapping['projects'], query=mapping['jql'],
-                        approval_evidence_level=1, link_history_complete=None, test_execution_outcomes=False,
-                        with_events=with_events, audit_content_ids=sorted(content_ids) if with_events else [])
+                        approval_evidence_level=1, link_history_complete=None, test_execution_outcomes=bool(result_source),
+                        with_events=with_events, audit_content_ids=sorted(content_ids) if with_events else [], **source)
+
+    def _xray_records(self, outcomes, issues, records, events, content_labels, findings):
+        executions = {issues[key]['id']: key for key, record in records.items() if record['type'] == 'tr'}
+        expanded = {key: record for key, record in records.items() if record['type'] != 'tr'}
+        by_execution = defaultdict(list)
+        try:
+            xray = Xray(self.xray_transport)
+        except HostError as error:
+            findings.failed('Xray Cloud', error)
+        else:
+            for key, runs, empty in xray.runs(executions, findings):
+                execution = records[key]
+                if empty:
+                    expanded[key] = execution
+                for test_key, host_status, final, finished in runs:
+                    try:
+                        validate_issue_key(test_key)
+                        run_id = key + ':' + test_key
+                        if run_id in expanded:
+                            raise ValueError('Repeated run identity')
+                    except BAD_SHAPE:
+                        findings.malformed(key + ' Xray run identity')
+                        continue
+                    links = dict(execution['links'], result_of=[test_key])
+                    fields = dict(execution['fields'], execution=key, run_status=host_status)
+                    if finished is not None:
+                        fields['finished_on'] = finished
+                    host = dict(execution['host'])
+                    if 'audit_status_groups' in host:
+                        host['audit_status_groups'] = {name: labels for name, labels in host['audit_status_groups'].items()
+                                                       if name != 'approved'}
+                    row = dict(execution, id=run_id, title=f'{test_key} in {key}', fields=fields, links=links,
+                               host=host, stale=False)
+                    row.pop('approval', None)
+                    fields.pop('changed_after_approval', None)
+                    set_outcome(row, 'xray-cloud', host_status, outcomes, findings, final=final)
+                    recorded_content = {name: execution['fields'][name] for name in content_labels}
+                    row['revision'] = revision(recorded_content, links, row['external_refs'])
+                    expanded[run_id] = row
+                    by_execution[key].append(run_id)
+        # Execution events are Jira history, not Xray completion or approval evidence.
+        exported_events = [dict(event, record=run_id) for event in events
+                           for run_id in by_execution.get(event['record'], [event['record']]) if run_id in expanded]
+        return expanded, exported_events
 
     def _link_records(self, mapping, issues, records, resolved, findings):
         observed, invalid = defaultdict(list), set()

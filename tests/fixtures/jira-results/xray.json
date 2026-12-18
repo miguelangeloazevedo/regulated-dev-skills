@@ -1,0 +1,16 @@
+{
+  "first": {
+    "total": 4, "start": 0, "limit": 100,
+    "results": [
+      {"status": {"name": "PASSED", "final": true}, "finishedOn": "2026-03-05T10:12:00Z", "test": {"jira": {"key": "DC-100001"}}},
+      {"status": {"name": "FAILED", "final": true}, "finishedOn": null, "test": {"jira": {"key": "DC-100002"}}},
+      {"status": {"name": "TODO", "final": false}, "finishedOn": null, "test": {"jira": {"key": "DC-100003"}}}
+    ]
+  },
+  "next": {
+    "total": 4, "start": 3, "limit": 100,
+    "results": [
+      {"status": {"name": "WAIVED", "final": true}, "finishedOn": null, "test": {"jira": {"key": "DC-100004"}}}
+    ]
+  }
+}
