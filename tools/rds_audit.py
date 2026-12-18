@@ -455,7 +455,9 @@ def collect(options, *, runner=run_command, transport=None):
         elif host == 'jira' and options.get('jira_mapping'):
             def read_jira():
                 trail.start('jira')
-                jira = Jira(transport_recorder(trail, transport or urllib_transport))
+                read = transport or urllib_transport
+                # Xray authentication responses are credentials, not audit evidence.
+                jira = Jira(transport_recorder(trail, read), xray_transport=read)
                 mapping = prepare_mapping(load_mapping(options['jira_mapping']))
                 value = jira.snapshot(mapping, with_events=True)
                 trail.retain('jira-snapshot', value)

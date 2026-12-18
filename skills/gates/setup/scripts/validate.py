@@ -1074,7 +1074,7 @@ BUNDLE = {"validate.py": "tools/validate.py", "rds_yaml.py": "tools/rds_yaml.py"
           "rds_assurance.py": "tools/rds_assurance.py", "rds_github.py": "tools/rds_github.py",
           "ASSURANCE.md": "spec/assurance.md"}
 BUNDLE.update(("rds_%s.py" % name, "tools/rds_%s.py" % name) for name in (
-    "graph", "hosts", "jira", "notion", "register", "drafts", "ghread", "testscan", "change", "audit", "impact", "notes"))
+    "graph", "hosts", "jira", "xray", "notion", "register", "drafts", "ghread", "testscan", "change", "audit", "impact", "notes"))
 
 
 def check_bundle(root):
