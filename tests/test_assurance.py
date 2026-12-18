@@ -108,7 +108,14 @@ class AssuranceStates(unittest.TestCase):
         self.assertIn('Part 11', entries['bc-result-signing']['scope'])
         self.assertIn('14971-control-effectiveness', entries)
         self.assertIn('no-automated-default', entries)
-        self.assertTrue(all(x['review']['status'] == 'pending' for x in entries.values()))
+        # No entry claims an independent review; completed reviews are the author's, recorded as such.
+        for x in entries.values():
+            review = x['review']
+            self.assertIn(review['status'], ('pending', 'completed'))
+            if review['status'] == 'completed':
+                self.assertEqual(review['kind'], 'human')
+                self.assertIn('not independent', review['by'])
+        self.assertIn('Independent human review of all entries', data['coverage']['unreviewed'])
         self.assertTrue(all(x['bindings'] for x in entries.values()))
         self.assertTrue(data['coverage']['unreviewed'])
 
