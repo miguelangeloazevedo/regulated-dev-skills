@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `/approve` has eight steps instead of fourteen: overlapping checks are merged, each is stated once, and the steps follow the order the agent acts. Every check, refusal, stop condition and record field is kept, and the approval rules are unchanged.
+
 ## 0.5.1
 
 - The README has a Start small section: run `/setup`, then use `traceability` on existing records and `/approve` to sign off. It is an order of adoption, not a separate mode: a change still needs `/intake` and the lifecycle skills, and the class A, B and C release hold is unchanged. Three dense steps are shorter (`setup` steps 5 and 9, `traceability` step 4). What the agent must do or record stays in each step; background moves into new reference files beside the skill, and the `qms-tool-validation` register entry also binds `skills/gates/setup/references/agent-use-approval.md`, which holds the setup skill's FDA Computer Software Assurance text.
