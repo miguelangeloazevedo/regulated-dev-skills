@@ -65,7 +65,7 @@ The validator warns until `/intake` decides the safety class. Release needs a de
 Pin a tag: clone it, then install from the clone.
 
 ```bash
-git clone --branch v0.5.1 --depth 1 https://github.com/miguelangeloazevedo/regulated-dev-skills ~/rds
+git clone --branch v0.5.2 --depth 1 https://github.com/miguelangeloazevedo/regulated-dev-skills ~/rds
 ```
 
 <details open>
@@ -79,7 +79,7 @@ claude plugin install regulated-dev-skills
 Or in one step, from the same tag (Claude Code 2.1.275 or later):
 
 ```bash
-claude plugin install regulated-dev-skills --marketplace miguelangeloazevedo/regulated-dev-skills#v0.5.1
+claude plugin install regulated-dev-skills --marketplace miguelangeloazevedo/regulated-dev-skills#v0.5.2
 ```
 
 </details>
@@ -187,7 +187,7 @@ Reverse-engineer candidate records from a codebase that has none, then assess th
 
 ## Status
 
-Current tagged version: **[v0.5.1](https://github.com/miguelangeloazevedo/regulated-dev-skills/tree/v0.5.1)**. Install the pinned tag above.
+Current tagged version: **[v0.5.2](https://github.com/miguelangeloazevedo/regulated-dev-skills/tree/v0.5.2)**. Install the pinned tag above.
 
 Every skill remains `status: draft` until a named person reviews it. The test suite (`tests/`) runs in CI with the three examples and executes the first-change walkthrough's commands, checking its expected stale-approval warnings and release blockers; a separate CI job tests the MCP server. These checks establish structure and documented command behaviour, not regulatory correctness or product verification.
 
