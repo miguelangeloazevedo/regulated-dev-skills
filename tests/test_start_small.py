@@ -1,5 +1,6 @@
 """Preserve the decisions and operational details of the original steps."""
 
+import json
 import re
 import unittest
 from pathlib import Path
@@ -125,3 +126,12 @@ class StartSmallTests(unittest.TestCase):
             for item in inventory:
                 with self.subTest(skill=skill, step=number, item=item):
                     self.assertIn(item, combined)
+
+    def test_register_binds_the_moved_guidance_text(self):
+        # The FDA Computer Software Assurance text moved from setup step 5 into its reference.
+        register = json.loads((ROOT / "assurance" / "regulatory-review.json").read_text(encoding="utf-8"))
+        entry = next(item for item in register["items"] if item["id"] == "qms-tool-validation")
+        bound = " ".join((ROOT / binding["path"]).read_text(encoding="utf-8") for binding in entry["bindings"])
+        for phrase in ("Computer Software Assurance", "3 February 2026", "ISO 13485 4.1.6"):
+            with self.subTest(phrase=phrase):
+                self.assertTrue(phrase in " ".join(bound.split()), f"{phrase!r} is not in a bound file")
