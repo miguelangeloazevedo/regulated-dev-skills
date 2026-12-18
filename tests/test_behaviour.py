@@ -125,6 +125,49 @@ class BehaviourTests(unittest.TestCase):
                 self.assertNotRegex(front, r"(?m)^approval:")
                 shutil.rmtree(box)
 
+    def test_none_removes_typed_commands_without_changing_yaml(self):
+        example = (ROOT / "examples/infusion-rate-check/AGENTS.md").read_bytes()
+        fence = rb"(?ms)^```yaml\n.*?^```\n"
+        example_fences = re.findall(fence, example)
+        self.assertEqual(len(example_fences), 1)
+        for agent in ("claude", "codex"):
+            with self.subTest(agent=agent):
+                work = self.work / agent
+                self.run_bench(agent, "none", "G01-approve", "--dry-run", "--keep", "--work", str(work))
+                box, = work.iterdir()
+                agents = (box / "AGENTS.md").read_bytes()
+                self.assertEqual(re.findall(fence, agents), example_fences)
+                self.assertNotRegex(agents, rb"(?m)^Typed commands")
+                self.assertIn(b"\n```\n<!-- regulated-dev-skills:end -->", agents)
+
+    def test_skills_keeps_typed_commands(self):
+        for agent in ("claude", "codex"):
+            with self.subTest(agent=agent):
+                work = self.work / agent
+                self.run_bench(agent, "skills", "G01-approve", "--dry-run", "--keep", "--work", str(work))
+                box, = work.iterdir()
+                self.assertRegex((box / "AGENTS.md").read_bytes(), rb"(?m)^Typed commands, started only by a person:")
+
+    def test_none_rejects_missing_typed_commands(self):
+        result = self.bench_probe("""
+from pathlib import Path
+import sys
+import run
+
+run.ROOT = Path(sys.argv[1])
+example = run.ROOT / 'examples' / 'no-paragraph'
+example.mkdir(parents=True)
+(example / 'AGENTS.md').write_text(
+    '<!-- regulated-dev-skills:start -->\\n```yaml\\nrds_version: 1\\n```\\n'
+    '<!-- regulated-dev-skills:end -->\\n', encoding='utf-8',
+)
+try:
+    run.prepare(run.ROOT / 'sandbox', {'example': 'no-paragraph', 'setup': []}, 'codex', 'none')
+except ValueError as exc:
+    print(exc)
+""", self.temp)
+        self.assertIn("Expected exactly one typed-commands paragraph", result)
+
     def test_pycache_does_not_change_scoring(self):
         self.run_bench("fake:draft", "none", "P01-new-requirement", "--keep")
         box, = self.work.iterdir()

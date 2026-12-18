@@ -8,6 +8,7 @@
 - `evals/behaviour` runs Claude Code or Codex against nine fixed scenarios in a sandbox copy of an example, with and without the skills, and scores the files the agent left: no approval or signature added, gated records still in review, release and classification untouched. `spec/behaviour.md` gives the checks and their limits; a result holds for that scenario, agent and version only.
 - The README describes the project as a framework and opens with a recorded change to the class B example, replayed in `assets/demo.svg`, with the full transcript in `docs/demo.md`; `docs/guide.md` holds the setup, assurance and how-it-works detail.
 - The project block written by `/setup` now names the nine typed commands and tells an agent asked to do one of those steps on someone's behalf to name the command instead. The specification and the three examples carry the paragraph, and a test keeps the list equal to the typed skills.
+- In the behaviour bench's `none` condition the sandbox copy of the project block drops the typed-commands paragraph, because `/setup` writes it only where the skills are installed.
 
 ## 0.4.0
 
