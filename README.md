@@ -52,10 +52,10 @@ Before you adopt it you need approval under your QMS to use an AI agent on the p
 
 ### Install
 
-Pin a tag: clone it, then install from the clone. The latest tag predates the Jira and Xray result mapping, the review pack and the behaviour scenarios; until a tag includes them, pin a commit of `main` if you need them.
+Pin a tag: clone it, then install from the clone.
 
 ```bash
-git clone --branch v0.4.0 --depth 1 https://github.com/miguelangeloazevedo/regulated-dev-skills ~/rds
+git clone --branch v0.5.0 --depth 1 https://github.com/miguelangeloazevedo/regulated-dev-skills ~/rds
 ```
 
 <details open>
@@ -69,7 +69,7 @@ claude plugin install regulated-dev-skills
 Or in one step, from the same tag (Claude Code 2.1.275 or later):
 
 ```bash
-claude plugin install regulated-dev-skills --marketplace miguelangeloazevedo/regulated-dev-skills#v0.4.0
+claude plugin install regulated-dev-skills --marketplace miguelangeloazevedo/regulated-dev-skills#v0.5.0
 ```
 
 </details>
@@ -175,7 +175,7 @@ Reverse-engineer candidate records from a codebase that has none, then assess th
 
 ## Status
 
-Current tagged version: **[v0.4.0](https://github.com/miguelangeloazevedo/regulated-dev-skills/tree/v0.4.0)**. Install the pinned tag above.
+Current tagged version: **[v0.5.0](https://github.com/miguelangeloazevedo/regulated-dev-skills/tree/v0.5.0)**. Install the pinned tag above.
 
 Every skill remains `status: draft` until a named person reviews it. The test suite (`tests/`) runs in CI with the three examples and executes the first-change walkthrough's commands, checking its expected stale-approval warnings and release blockers; a separate CI job tests the MCP server. These checks establish structure and documented command behaviour, not regulatory correctness or product verification.
 
