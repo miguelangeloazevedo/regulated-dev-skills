@@ -52,6 +52,32 @@ CASES = (
     )),
 )
 
+# These instructions must be visible without opening a reference.
+STEP_OBLIGATIONS = {
+    ("gates/setup", 5): (
+        "model and its version",
+        "where code and records are processed",
+        "how agent output is reviewed",
+        "intended use",
+        "pinned tool and model versions",
+        "what triggers revalidation",
+        "ISO 13485 4.1.6",
+        "never decides",
+        "Record the approval reference or stop",
+        "`release` stops until validation is complete",
+    ),
+    ("gates/setup", 9): (
+        "read-only", "environment variables", "fingerprint", "only when a person asks",
+    ),
+    ("regulated/traceability", 4): (
+        "`verified`", "`linked_but_unverified`", "`without_verification`",
+        "`software_requirements_with_several_parents`", "`stale_approvals`", "`suspect_approvals`",
+        "During development `verified` means a passing result exists on some revision; "
+        "only `--release --baseline` ties results to the baseline. Say which one a report is.",
+        "--scan-tests", "never counts as verification", "user",
+    ),
+}
+
 
 def step_text(skill, number):
     text = (ROOT / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
@@ -63,6 +89,21 @@ def step_text(skill, number):
 
 
 class StartSmallTests(unittest.TestCase):
+    def test_obligations_are_in_the_steps(self):
+        for (skill, number), inventory in STEP_OBLIGATIONS.items():
+            step = " ".join(step_text(skill, number).split())
+            for item in inventory:
+                with self.subTest(skill=skill, step=number, item=item):
+                    self.assertIn(item, step)
+
+    def test_readme_start_small_names_the_release_hold(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        section = readme.split("\n### Start small\n", 1)[1].split("\n### ", 1)[0]
+        with self.subTest(check="names the hold"):
+            self.assertIn("`RDS425`", section)
+        with self.subTest(check="does not imply release follows verification"):
+            self.assertNotIn("until intake and verification are done", section)
+
     def test_steps_fit_and_link_to_their_references(self):
         for skill, number, name, _ in CASES:
             with self.subTest(skill=skill, step=number):

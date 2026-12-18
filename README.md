@@ -52,9 +52,9 @@ Before you adopt it you need approval under your QMS to use an AI agent on the p
 
 ### Start small
 
-Run `/setup`. Then use `traceability` on the records you already have and `/approve` for sign-offs. This is an order of adoption, not a separate mode. The other skills stay installed and the rules are the same.
+Run `/setup`. It stops without QMS approval to use an AI agent. Then use `traceability` on existing records and `/approve` to sign off. This is an order of adoption, not a separate mode. A change still needs `/intake` and the lifecycle skills. The rules are the same.
 
-The validator warns until `/intake` decides the safety class. Release stays held until intake and verification are done. The same release checks still apply.
+The validator warns until `/intake` decides the safety class. Release needs a decided class and verification. At class A, B and C, the markdown backend holds release regardless (`RDS425`). See **Release at class A, B and C is held** under [Where it stands](#where-it-stands).
 
 ### Install
 
