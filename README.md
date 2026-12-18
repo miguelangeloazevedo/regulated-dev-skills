@@ -50,6 +50,12 @@ Records live as markdown files in git. Scope: EU and US rules, for software team
 
 Before you adopt it you need approval under your QMS to use an AI agent on the product, a person who owns QA/RA decisions, and a pinned version. The [guide](docs/guide.md) covers each of these, how the parts fit together and what each check does and does not establish.
 
+### Start small
+
+Run `/setup`. Then use `traceability` on the records you already have and `/approve` for sign-offs. This is an order of adoption, not a separate mode. The other skills stay installed and the rules are the same.
+
+The validator warns until `/intake` decides the safety class. Release stays held until intake and verification are done. The same release checks still apply.
+
 ### Install
 
 Pin a tag: clone it, then install from the clone.

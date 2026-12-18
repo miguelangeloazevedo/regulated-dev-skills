@@ -25,6 +25,10 @@ Select methods for the approved plan and lifecycle stage; the guides distinguish
 - [Technique selection and procedure](../../skills/regulated/traceability/references/chain-and-coverage.md).
 - [Fictional worked example](../../skills/regulated/traceability/references/worked-example.md).
 
+## Process references
+
+- [Coverage report](../../skills/regulated/traceability/references/coverage-report.md).
+
 ## Lifecycle handoff
 
 Preserve semantic role discriminators, unique identities versus path occurrences and separate verification/validation evidence inventories. Host metrics, policy freshness and actual evidence retain their separate meanings.

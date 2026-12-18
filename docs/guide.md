@@ -28,6 +28,8 @@ The guide includes commands, expected validator checkpoints and a handoff checkl
 
 ## The smallest path
 
+[Start small](../README.md#start-small): run `/setup`, then use `traceability` on existing records and `/approve` for sign-offs; the rules stay the same and release stays held until intake and verification are done.
+
 For a first change, in this order. Typed commands you type; the others you ask for by name ("use `requirements`") or let the agent pick.
 
 1. `/setup`, `/intake`, then `development-plan`.
