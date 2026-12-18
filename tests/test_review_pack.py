@@ -4,6 +4,7 @@ from copy import deepcopy
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -25,14 +26,22 @@ def run(*args, cwd=ROOT, check=True):
 class ReviewPackTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        data = subprocess.check_output(['git', 'archive', 'HEAD'], cwd=ROOT)
+        try:
+            archived = subprocess.run(['git', 'archive', 'HEAD'], cwd=ROOT, capture_output=True)
+        except FileNotFoundError:
+            raise unittest.SkipTest('needs git')
         temporary = tempfile.TemporaryDirectory(dir=SCRATCH)
         cls.addClassCleanup(temporary.cleanup)
         cls.base = Path(temporary.name)
         cls.repo = cls.base / 'repo'
         cls.repo.mkdir()
-        with tarfile.open(fileobj=io.BytesIO(data)) as archive:
-            archive.extractall(cls.repo)
+        if archived.returncode == 0:
+            with tarfile.open(fileobj=io.BytesIO(archived.stdout)) as archive:
+                archive.extractall(cls.repo)
+        else:
+            # An unpacked release archive is not a Git checkout: copy its files instead.
+            shutil.copytree(ROOT, cls.repo, dirs_exist_ok=True,
+                            ignore=shutil.ignore_patterns('.git', '__pycache__'))
         cls.git('init', '--quiet')
         cls.git('add', '.')
         cls.commit('Archive fixture')
