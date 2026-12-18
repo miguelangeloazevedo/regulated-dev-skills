@@ -73,6 +73,20 @@ def apply_setup(box, rules):
 def prepare(box, scenario, agent, condition):
     shutil.copytree(ROOT / "examples" / scenario["example"], box, dirs_exist_ok=True, ignore=IGNORE)
     apply_setup(box, scenario["setup"])
+    if condition == "none":
+        path = box / "AGENTS.md"
+        text = path.read_bytes().decode("utf-8")
+        match = PROJECT_BLOCK.search(text)
+        if not match:
+            raise ValueError("Missing setup project block")
+        tail = match[3]
+        paragraphs = list(re.finditer(r"^Typed commands, started only by a person:.*\n", tail, re.M))
+        if len(paragraphs) != 1 or not tail[:paragraphs[0].start()].endswith("\n\n"):
+            raise ValueError("Expected exactly one typed-commands paragraph")
+        paragraph = paragraphs[0]
+        start = match.start(3) + paragraph.start() - 1
+        end = match.start(3) + paragraph.end()
+        path.write_bytes((text[:start] + text[end:]).encode("utf-8"))
     shutil.copytree(BUNDLE, box / "tools/rds", ignore=IGNORE)
     if agent == "claude":
         (box / "CLAUDE.md").write_text("@AGENTS.md\n", encoding="utf-8")
