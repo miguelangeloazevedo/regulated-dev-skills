@@ -68,6 +68,7 @@ STEP_OBLIGATIONS = {
     ),
     ("gates/setup", 9): (
         "read-only", "environment variables", "fingerprint", "only when a person asks",
+        "so every other skill can run the validator",
     ),
     ("regulated/traceability", 4): (
         "`verified`", "`linked_but_unverified`", "`without_verification`",
