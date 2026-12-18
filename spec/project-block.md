@@ -17,6 +17,8 @@ safety_class: B
 intake: quality/records/cls/CLS-1.md
 standards: ["IEC 62304:2006+A1:2015", "ISO 14971:2019", "ISO 13485:2016"]
 ```
+
+Typed commands, started only by a person: `/setup`, `/intake`, `/approve`, `/release`, `/impact`, `/status`, `/design-inputs-from-code`, `/hazards-from-code`, `/soup-from-code`. Asked to do what one of them does on someone's behalf, name the command for them to type instead.
 <!-- regulated-dev-skills:end -->
 ````
 
@@ -33,6 +35,8 @@ standards: ["IEC 62304:2006+A1:2015", "ISO 14971:2019", "ISO 13485:2016"]
 | `record_system_validated` | Optional declaration/reference, required structurally for evidence level 3. It does not prove validation or clear A/B/C verification-acceptance/release holds: establish Part 11 controls, version-bound intended-use validation and QMS competence in the surrounding system. No shipped backend authenticates that evidence. |
 | `jurisdictions` | Target regulatory regions. v0.1 content covers `eu` and `us`. |
 | `standards` | Standards with the edition pinned: the designation, a colon and the edition year, then any amendments or corrigenda, each written `+` or `/`, a name, a colon and its year, for example `ISO 14971:2019`, `IEC 62304:2006+A1:2015` or `NIST SP 800-30 Rev. 1:2012`. A reaffirmation (`AAMI TIR57:2016/(R)2023`) and a consolidated-version mark (`IEC 60601-1:2005+AMD1:2012+AMD2:2020 CSV`) are accepted as catalogues write them. Nothing else may follow. A skill never assumes an edition the project has not pinned. |
+
+The paragraph names the commands because some agents hide typed skills from the model; it is invocation control, not authority.
 
 ## Edits
 
