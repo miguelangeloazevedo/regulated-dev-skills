@@ -33,7 +33,10 @@ class ComputerSoftwareAssurance(unittest.TestCase):
     TITLE = "Computer Software Assurance for Production and Quality Management System Software"
 
     def test_setup_offers_csa_as_a_us_method_not_a_requirement(self):
-        s = read("skills/gates/setup/SKILL.md")
+        setup = "skills/gates/setup/SKILL.md"
+        reference = "references/agent-use-approval.md"
+        self.assertIn(f"]({reference})", read(setup))
+        s = read(f"skills/gates/setup/{reference}")
         self.assertIn("Computer Software Assurance", s)
         self.assertIn("3 February 2026", s)
         self.assertIn("high process risk", s)

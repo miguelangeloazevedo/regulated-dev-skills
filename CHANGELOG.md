@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The README has a Start small section: run `/setup`, then use `traceability` on existing records and `/approve` to sign off. It is an order of adoption, not a separate mode: a change still needs `/intake` and the lifecycle skills, and the class A, B and C release hold is unchanged. Three dense steps are shorter (`setup` steps 5 and 9, `traceability` step 4). What the agent must do or record stays in each step; background moves into new reference files beside the skill.
+
 ## 0.5.0
 
 - The README opens with a new header and a recorded change to the class B example, replayed in `assets/demo.svg` with the full transcript in `docs/demo.md`, and describes the project as a framework. It lists the read-only snapshots of records kept in Jira, including Design Control for Jira, or in Notion among the evidence; `docs/guide.md` holds the setup, assurance and how-it-works detail, including how the coverage, change request, audit-trail and impact tools read those snapshots.

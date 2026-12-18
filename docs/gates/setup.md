@@ -14,6 +14,11 @@ You invoke this yourself (`/setup` in Claude Code). Claude Code and Codex keep i
 
 A repository, permission to edit its `AGENTS.md` or `CLAUDE.md`, and an approval under your QMS to use an AI agent on this product.
 
+## Process references
+
+- [Agent use approval and QMS software validation](../../skills/gates/setup/references/agent-use-approval.md).
+- [Project tool bundle](../../skills/gates/setup/references/tool-bundle.md).
+
 ## Lifecycle handoff
 
 Check that the installed regulated skills carry their local references folders as well as SKILL.md. The technique guides are loaded from the owning skill, not from the project's copied validator folder. State that only standalone is implemented; configuring a Jira or app name does not install an adapter or prove its mappings.

@@ -28,6 +28,8 @@ The guide includes commands, expected validator checkpoints and a handoff checkl
 
 ## The smallest path
 
+[Start small](../README.md#start-small): run `/setup`, which stops without QMS approval to use an AI agent. Use `traceability` on existing records and `/approve` to sign off. This is an order of adoption, not a separate mode. A change still needs `/intake` and the lifecycle skills. Release needs a decided class and verification. At class A, B and C, the markdown backend holds release regardless (`RDS425`). See **Release at class A, B and C is held** in the [README](../README.md#where-it-stands).
+
 For a first change, in this order. Typed commands you type; the others you ask for by name ("use `requirements`") or let the agent pick.
 
 1. `/setup`, `/intake`, then `development-plan`.
