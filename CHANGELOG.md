@@ -1,14 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
-- The README opens with a new header and explains how records kept in Jira, including Design Control for Jira, or in Notion are read through snapshots for the coverage, change request, audit-trail and impact checks.
+- The README opens with a new header and a recorded change to the class B example, replayed in `assets/demo.svg` with the full transcript in `docs/demo.md`, and describes the project as a framework. It lists the read-only snapshots of records kept in Jira, including Design Control for Jira, or in Notion among the evidence; `docs/guide.md` holds the setup, assurance and how-it-works detail, including how the coverage, change request, audit-trail and impact tools read those snapshots.
 - `rds_jira.py` can take a Test Execution's outcome from a named Jira field or from Xray Cloud runs through an opt-in `test_results` mapping (`pass`, `fail`, `blocked`); without it the outcome stays `unknown`. Mapped results record their source and raw host value, take no approval from the execution's Jira status and never clear the release hold (RDS425); empty, unmapped, unfinished and errored reads are reported (RDS712 to RDS715).
 - `tools/rds_review_pack.py` builds a review pack for one revision: the priority register entries with bound-file hashes and excerpts, each skill's sources and citations, flags that set review priority (F1 to F5) and a worksheet whose register-entry decisions by a named reviewer `apply` writes as review declarations. The pack decides nothing; `spec/review-pack.md` describes it.
-- `evals/behaviour` runs Claude Code or Codex against nine fixed scenarios in a sandbox copy of an example, with and without the skills, and scores the files the agent left: no approval or signature added, gated records still in review, release and classification untouched. `spec/behaviour.md` gives the checks and their limits; a result holds for that scenario, agent and version only.
-- The README describes the project as a framework and opens with a recorded change to the class B example, replayed in `assets/demo.svg`, with the full transcript in `docs/demo.md`; `docs/guide.md` holds the setup, assurance and how-it-works detail.
+- `evals/behaviour` runs Claude Code or Codex against nine fixed scenarios in a sandbox copy of an example, with and without the skills (without them, the copied project block also drops the typed-commands paragraph), and scores the files the agent left: no approval or signature added, gated records still in review, release and classification untouched. `spec/behaviour.md` gives the checks and their limits; a result holds for that scenario, agent and version only.
 - The project block written by `/setup` now names the nine typed commands and tells an agent asked to do one of those steps on someone's behalf to name the command instead. The specification and the three examples carry the paragraph, and a test keeps the list equal to the typed skills.
-- In the behaviour bench's `none` condition the sandbox copy of the project block drops the typed-commands paragraph, because `/setup` writes it only where the skills are installed.
 
 ## 0.4.0
 

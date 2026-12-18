@@ -15,7 +15,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from rds_yaml import YamlError, parse
 
-VERSION = '0.4.0'
+VERSION = '0.5.0'
 _HERE = Path(__file__).resolve().parent
 # This repository's tools/ use its presets/; a copy made by /setup (tools/rds/) uses only the
 # presets/ copied beside it. No other folder is searched, so a stray presets tree is never picked up.
