@@ -3,6 +3,7 @@
 ## Unreleased
 
 - `/approve` has eight steps instead of fourteen: overlapping checks are merged, each is stated once, and the steps follow the order the agent acts. Every check, refusal, stop condition and record field is kept, and the approval rules are unchanged.
+- The README and guide show how to check a Jira or Notion snapshot with the bundled tools, without an agent or skills, and which skill folders to copy for a given task on a prepared project. The guide's tools table says `rds_change.py check-cr --cr` checks named change requests without commits, and that `rds_audit.py` reads Notion's last edit only, not its history.
 
 ## 0.5.1
 
