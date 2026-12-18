@@ -50,6 +50,10 @@ Records live as markdown files in git. Scope: EU and US rules, for software team
 
 Before you adopt it you need approval under your QMS to use an AI agent on the product, a person who owns QA/RA decisions, and a pinned version. The [guide](docs/guide.md) covers each of these, how the parts fit together and what each check does and does not establish.
 
+### Check a Jira or Notion snapshot
+
+**Already have a snapshot?** [Check links, change requests, history limits and impact](docs/guide.md#check-a-snapshot). No agent, skills or Markdown records needed. The reports describe the records you could read. They do not approve work or clear a release.
+
 ### Start small
 
 Run `/setup`. It stops without QMS approval to use an AI agent. Then use `traceability` on existing records and `/approve` to sign off. This is an order of adoption, not a separate mode. A change still needs `/intake` and the lifecycle skills. The rules are the same.
@@ -107,6 +111,8 @@ Copies editable files into your project. Take `setup`: it carries the validator.
 <summary><b>By hand</b></summary>
 
 Copy the folders under `~/rds/skills/<group>/` into your agent's skills directory (for example `.claude/skills/`, `.agents/skills/` for Codex, or the directory your agent's documentation names). Each skill is one folder with a `SKILL.md`; rules-only agents can load the `SKILL.md` text as a rule.
+
+**By hand:** [Choose folders by task](docs/guide.md#choose-folders-by-task). Copy each whole folder, including its references and scripts.
 
 </details>
 
