@@ -4,6 +4,7 @@
 
 - The README has a Start small section: run `/setup`, then use `traceability` on existing records and `/approve` to sign off. It is an order of adoption, not a separate mode: a change still needs `/intake` and the lifecycle skills, and the class A, B and C release hold is unchanged. Three dense steps are shorter (`setup` steps 5 and 9, `traceability` step 4). What the agent must do or record stays in each step; background moves into new reference files beside the skill.
 - The `qms-tool-validation` register entry also binds `skills/gates/setup/references/agent-use-approval.md`, which now holds the setup skill's FDA Computer Software Assurance text. The entry stays pending.
+- The 13 priority entries in the regulatory review register record a completed author review at revision c60d6db, all accepted, with the review in issue #56. The author is not independent: the README says so, the register still lists independent review as outstanding, skills stay draft and the class A, B and C release hold is unchanged.
 
 ## 0.5.0
 

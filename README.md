@@ -37,11 +37,11 @@ The replay shows excerpts and marks every omission. [The transcript](docs/demo.m
 Records live as markdown files in git. Scope: EU and US rules, for software teams at medical device and SaMD manufacturers that already have a QMS and a QA/RA owner, and for software around devices that is not itself a device. The framework supports design control work. It does not make you compliant, it is not a QMS, and nothing here is legal or regulatory advice.
 
 > [!IMPORTANT]
-> **Regulatory review remains pending.** A non-prerelease package version does not complete human review of individual skills or validate your intended use. Check regulatory statements against their cited sources before relying on them.
+> **Independent regulatory review remains pending.** A non-prerelease package version does not complete human review of individual skills or validate your intended use. Check regulatory statements against their cited sources before relying on them.
 
 ## Where it stands
 
-- **Every skill is a draft.** The [regulatory review register](docs/assurance/regulatory-review.md) lists the priority statements awaiting a named human reviewer. The [review pack](spec/review-pack.md) gathers those statements and their sources for one revision and turns the reviewer's worksheet into review declarations; it decides nothing itself.
+- **Every skill is a draft.** The [regulatory review register](docs/assurance/regulatory-review.md) lists the priority statements. Each has an author review at one revision, recorded as not independent; none has an independent review yet. The [review pack](spec/review-pack.md) gathers those statements and their sources for one revision and turns the reviewer's worksheet into review declarations; it decides nothing itself.
 - **Structural tests are not behaviour tests.** The test suite shows that the records, tools and documented commands behave as described. It does not show that an agent follows the procedures. [Behaviour scenarios](spec/behaviour.md) run an agent against fixed tasks in a sandbox and record what it did; a result holds for that scenario, agent and version only.
 - **Release at class A, B and C is held.** The markdown backend cannot authenticate the signing system the repository's A/B/C policy requires, so `validate.py records --release` holds verification acceptance with `RDS425` even when every declaration is complete. Class `none` is not held by this rule.
 - **Jira results are host declarations.** A Test Execution read from Jira has outcome `unknown` unless a [`test_results` mapping](spec/hosts.md#test-execution-outcomes) reads a Jira field or Xray Cloud. A mapped result is what the host declares, not human-signed verification, and it never clears the release hold.

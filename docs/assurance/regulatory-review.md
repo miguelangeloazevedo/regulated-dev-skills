@@ -42,13 +42,19 @@ Qualify each software/module by intended purpose and applicable jurisdiction bef
 
 **Sources:** Regulation (EU) 2017/745 (as applicable at project intake) Article 2(1); Annex VIII 3.1, 3.3, Rule 11 and other applicable rules; FD&amp;C Act (as applicable at project intake) Sections 201(h) and 520(o); IEC 62304 (2006+A1:2015) 4.3
 
-**Human review:** pending
+**Human review:** completed
 
 **Review declaration (completion is not acceptance):**
 
 ```json
 {
-  "status": "pending"
+  "by": "Miguel Azevedo (Author and maintainer, not independent)",
+  "conclusion": "Accepted: the statement matches the cited sources at the stated edition and locator, for this revision.",
+  "evidence": "https://github.com/miguelangeloazevedo/regulated-dev-skills/issues/56",
+  "kind": "human",
+  "on": "2026-12-18",
+  "revision": "c60d6db58fd11110a26e6521e422152d126144f5",
+  "status": "completed"
 }
 ```
 
@@ -75,13 +81,19 @@ The tooling never assigns a default safety class. IEC 62304 4.3 g) applies class
 
 **Sources:** IEC 62304 (2006+A1:2015) 4.3 g)
 
-**Human review:** pending
+**Human review:** completed
 
 **Review declaration (completion is not acceptance):**
 
 ```json
 {
-  "status": "pending"
+  "by": "Miguel Azevedo (Author and maintainer, not independent)",
+  "conclusion": "Accepted: the statement matches the cited sources at the stated edition and locator, for this revision.",
+  "evidence": "https://github.com/miguelangeloazevedo/regulated-dev-skills/issues/56",
+  "kind": "human",
+  "on": "2026-12-18",
+  "revision": "c60d6db58fd11110a26e6521e422152d126144f5",
+  "status": "completed"
 }
 ```
 
@@ -108,13 +120,19 @@ Software-implemented risk control requirements are included in requirements to t
 
 **Sources:** IEC 62304 (2006+A1:2015) 5.2.3
 
-**Human review:** pending
+**Human review:** completed
 
 **Review declaration (completion is not acceptance):**
 
 ```json
 {
-  "status": "pending"
+  "by": "Miguel Azevedo (Author and maintainer, not independent)",
+  "conclusion": "Accepted: the statement matches the cited sources at the stated edition and locator, for this revision.",
+  "evidence": "https://github.com/miguelangeloazevedo/regulated-dev-skills/issues/56",
+  "kind": "human",
+  "on": "2026-12-18",
+  "revision": "c60d6db58fd11110a26e6521e422152d126144f5",
+  "status": "completed"
 }
 ```
 
@@ -141,13 +159,19 @@ Re-evaluate the medical-device risk analysis when software requirements are esta
 
 **Sources:** IEC 62304 (2006+A1:2015) 5.2.4
 
-**Human review:** pending
+**Human review:** completed
 
 **Review declaration (completion is not acceptance):**
 
 ```json
 {
-  "status": "pending"
+  "by": "Miguel Azevedo (Author and maintainer, not independent)",
+  "conclusion": "Accepted: the statement matches the cited sources at the stated edition and locator, for this revision.",
+  "evidence": "https://github.com/miguelangeloazevedo/regulated-dev-skills/issues/56",
+  "kind": "human",
+  "on": "2026-12-18",
+  "revision": "c60d6db58fd11110a26e6521e422152d126144f5",
+  "status": "completed"
 }
 ```
 
@@ -172,13 +196,19 @@ Architecture and architecture verification in 5.3.1-.4/.6 apply B/C; risk-depend
 
 **Sources:** IEC 62304 (2006+A1:2015) 5.3.1-5.3.6; 5.4.1-5.4.4
 
-**Human review:** pending
+**Human review:** completed
 
 **Review declaration (completion is not acceptance):**
 
 ```json
 {
-  "status": "pending"
+  "by": "Miguel Azevedo (Author and maintainer, not independent)",
+  "conclusion": "Accepted: the statement matches the cited sources at the stated edition and locator, for this revision.",
+  "evidence": "https://github.com/miguelangeloazevedo/regulated-dev-skills/issues/56",
+  "kind": "human",
+  "on": "2026-12-18",
+  "revision": "c60d6db58fd11110a26e6521e422152d126144f5",
+  "status": "completed"
 }
 ```
 
@@ -203,13 +233,19 @@ Implement every selected risk control and verify its implementation. Keep the ev
 
 **Sources:** ISO 14971 (2019) 7.2
 
-**Human review:** pending
+**Human review:** completed
 
 **Review declaration (completion is not acceptance):**
 
 ```json
 {
-  "status": "pending"
+  "by": "Miguel Azevedo (Author and maintainer, not independent)",
+  "conclusion": "Accepted: the statement matches the cited sources at the stated edition and locator, for this revision.",
+  "evidence": "https://github.com/miguelangeloazevedo/regulated-dev-skills/issues/56",
+  "kind": "human",
+  "on": "2026-12-18",
+  "revision": "c60d6db58fd11110a26e6521e422152d126144f5",
+  "status": "completed"
 }
 ```
 
@@ -234,13 +270,19 @@ Verify each risk control&#x27;s effectiveness, recording results in the risk man
 
 **Sources:** ISO 14971 (2019) 7.2
 
-**Human review:** pending
+**Human review:** completed
 
 **Review declaration (completion is not acceptance):**
 
 ```json
 {
-  "status": "pending"
+  "by": "Miguel Azevedo (Author and maintainer, not independent)",
+  "conclusion": "Accepted: the statement matches the cited sources at the stated edition and locator, for this revision.",
+  "evidence": "https://github.com/miguelangeloazevedo/regulated-dev-skills/issues/56",
+  "kind": "human",
+  "on": "2026-12-18",
+  "revision": "c60d6db58fd11110a26e6521e422152d126144f5",
+  "status": "completed"
 }
 ```
 
@@ -265,13 +307,19 @@ Evaluate individual residual risk against planned criteria; consider more contro
 
 **Sources:** ISO 14971 (2019) 7.3, 7.4; overall residual risk under clause 8 is a separate activity
 
-**Human review:** pending
+**Human review:** completed
 
 **Review declaration (completion is not acceptance):**
 
 ```json
 {
-  "status": "pending"
+  "by": "Miguel Azevedo (Author and maintainer, not independent)",
+  "conclusion": "Accepted: the statement matches the cited sources at the stated edition and locator, for this revision.",
+  "evidence": "https://github.com/miguelangeloazevedo/regulated-dev-skills/issues/56",
+  "kind": "human",
+  "on": "2026-12-18",
+  "revision": "c60d6db58fd11110a26e6521e422152d126144f5",
+  "status": "completed"
 }
 ```
 
@@ -298,13 +346,19 @@ A/B/C require direct signatures on each verification result by a named human ind
 
 **Sources:** IEC 62304 (2006+A1:2015) 5.1.6 and applicable verification clauses; repository policy adds the per-result signing rule
 
-**Human review:** pending
+**Human review:** completed
 
 **Review declaration (completion is not acceptance):**
 
 ```json
 {
-  "status": "pending"
+  "by": "Miguel Azevedo (Author and maintainer, not independent)",
+  "conclusion": "Accepted: the statement matches the cited sources at the stated edition and locator, for this revision.",
+  "evidence": "https://github.com/miguelangeloazevedo/regulated-dev-skills/issues/56",
+  "kind": "human",
+  "on": "2026-12-18",
+  "revision": "c60d6db58fd11110a26e6521e422152d126144f5",
+  "status": "completed"
 }
 ```
 
@@ -329,13 +383,19 @@ Complete and evaluate software verification before release (all classes), docume
 
 **Sources:** IEC 62304 (2006+A1:2015) 5.8.1-5.8.8 with clause-specific safety-class applicability
 
-**Human review:** pending
+**Human review:** completed
 
 **Review declaration (completion is not acceptance):**
 
 ```json
 {
-  "status": "pending"
+  "by": "Miguel Azevedo (Author and maintainer, not independent)",
+  "conclusion": "Accepted: the statement matches the cited sources at the stated edition and locator, for this revision.",
+  "evidence": "https://github.com/miguelangeloazevedo/regulated-dev-skills/issues/56",
+  "kind": "human",
+  "on": "2026-12-18",
+  "revision": "c60d6db58fd11110a26e6521e422152d126144f5",
+  "status": "completed"
 }
 ```
 
@@ -370,13 +430,19 @@ For software used in an ISO 13485 QMS, document validation procedures, validate 
 
 **Sources:** ISO 13485 (2016) 4.1.6; Computer Software Assurance for Production and Quality Management System Software (Final, 3 February 2026) Sections III, V.A, V.B
 
-**Human review:** pending
+**Human review:** completed
 
 **Review declaration (completion is not acceptance):**
 
 ```json
 {
-  "status": "pending"
+  "by": "Miguel Azevedo (Author and maintainer, not independent)",
+  "conclusion": "Accepted: the statement matches the cited sources at the stated edition and locator, for this revision.",
+  "evidence": "https://github.com/miguelangeloazevedo/regulated-dev-skills/issues/56",
+  "kind": "human",
+  "on": "2026-12-18",
+  "revision": "c60d6db58fd11110a26e6521e422152d126144f5",
+  "status": "completed"
 }
 ```
 
@@ -401,13 +467,19 @@ Competence rests on relevant education, training, skills and experience with ret
 
 **Sources:** ISO 13485 (2016) 6.2; version-bound independent review is the repository&#x27;s assurance practice
 
-**Human review:** pending
+**Human review:** completed
 
 **Review declaration (completion is not acceptance):**
 
 ```json
 {
-  "status": "pending"
+  "by": "Miguel Azevedo (Author and maintainer, not independent)",
+  "conclusion": "Accepted: the statement matches the cited sources at the stated edition and locator, for this revision.",
+  "evidence": "https://github.com/miguelangeloazevedo/regulated-dev-skills/issues/56",
+  "kind": "human",
+  "on": "2026-12-18",
+  "revision": "c60d6db58fd11110a26e6521e422152d126144f5",
+  "status": "completed"
 }
 ```
 
@@ -434,12 +506,18 @@ Assess legal applicability separately from universal A/B/C repository policy req
 
 **Sources:** 21 CFR Part 11 (applicable regulatory text) 11.1(b), 11.10(a)-(g), 11.50, 11.200; applicability assessed separately; ISO 13485 (2016) 4.2.4, 4.2.5
 
-**Human review:** pending
+**Human review:** completed
 
 **Review declaration (completion is not acceptance):**
 
 ```json
 {
-  "status": "pending"
+  "by": "Miguel Azevedo (Author and maintainer, not independent)",
+  "conclusion": "Accepted: the statement matches the cited sources at the stated edition and locator, for this revision.",
+  "evidence": "https://github.com/miguelangeloazevedo/regulated-dev-skills/issues/56",
+  "kind": "human",
+  "on": "2026-12-18",
+  "revision": "c60d6db58fd11110a26e6521e422152d126144f5",
+  "status": "completed"
 }
 ```
