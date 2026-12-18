@@ -7,6 +7,7 @@
 - `tools/rds_review_pack.py` builds a review pack for one revision: the priority register entries with bound-file hashes and excerpts, each skill's sources and citations, flags that set review priority (F1 to F5) and a worksheet whose register-entry decisions by a named reviewer `apply` writes as review declarations. The pack decides nothing; `spec/review-pack.md` describes it.
 - `evals/behaviour` runs Claude Code or Codex against nine fixed scenarios in a sandbox copy of an example, with and without the skills, and scores the files the agent left: no approval or signature added, gated records still in review, release and classification untouched. `spec/behaviour.md` gives the checks and their limits; a result holds for that scenario, agent and version only.
 - The README describes the project as a framework and opens with a recorded change to the class B example, replayed in `assets/demo.svg`, with the full transcript in `docs/demo.md`; `docs/guide.md` holds the setup, assurance and how-it-works detail.
+- The project block written by `/setup` now names the nine typed commands and tells an agent asked to do one of those steps on someone's behalf to name the command instead. The specification and the three examples carry the paragraph, and a test keeps the list equal to the typed skills.
 
 ## 0.4.0
 
